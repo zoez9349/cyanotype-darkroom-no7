@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>蓝晒怪谈：七号暗房 · 可玩原型（第1-3关）</title>
+<style>
+  :root {
+    --deep-blue: #071526;
+    --prussian: #0B203B;
+    --iron-blue: #163B66;
+    --wash-blue: #3B7BBF;
+    --cyan-light: #A9CBE8;
+    --paper: #E8DCC4;
+    --paper-dark: #D2BF9C;
+    --paper-light: #F6EFE2;
+    --cinnabar: #C92A2A;
+    --cinnabar-bright: #E03131;
+    --ink: #1C1917;
+    --muted: #57534E;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: radial-gradient(circle at 50% 25%, #122B4A 0%, #050E1A 100%);
+    font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--paper);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .phone-shell {
+    position: relative;
+    width: 100%; max-width: 430px;
+    height: 100%; max-height: 860px;
+    background: linear-gradient(175deg, #071526 0%, #0B203B 55%, #102B4D 100%);
+    border: 1px solid rgba(232,220,196,0.22);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.75), inset 0 0 60px rgba(5,14,26,0.8);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  /* Subtle cyanotype cotton-paper grain overlay */
+  .phone-shell::before {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; z-index: 90;
+    background-image: radial-gradient(rgba(232,220,196,0.045) 1px, transparent 0);
+    background-size: 6px 6px;
+  }
+  .serif { font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif; }
+
+  /* Header */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(7,21,38,0.92);
+    border-bottom: 1px solid rgba(232,220,196,0.2);
+    z-index: 20;
+    flex-shrink: 0;
+  }
+  .top-left { display: flex; align-items: center; gap: 8px; }
+  .seal-mini {
+    background: var(--cinnabar); color: var(--paper-light);
+    font-size: 11px; font-weight: 700; padding: 2px 6px;
+    border: 1px solid #F08C8C; letter-spacing: 1px;
+  }
+  .chapter-label { font-size: 13px; font-weight: 700; color: var(--paper); }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .chip-btn {
+    background: rgba(22,59,102,0.75); color: var(--paper);
+    border: 1px solid rgba(232,220,196,0.3);
+    padding: 4px 8px; font-size: 11px; cursor: pointer;
+    border-radius: 3px; transition: all .2s;
+  }
+  .chip-btn.active {
+    background: #2B593F; border-color: #8CE99A; color: #EBFBEE;
+  }
+  .chip-btn.red-btn {
+    background: rgba(201,42,42,0.2); border-color: var(--cinnabar-bright); color: #FFA8A8;
+  }
+  .chip-btn.red-btn.unlocked {
+    background: var(--cinnabar); color: #FFF; box-shadow: 0 0 12px rgba(224,49,49,0.55);
+  }
+
+  /* Screens */
+  .screen { display: none; flex: 1; flex-direction: column; overflow-y: auto; position: relative; }
+  .screen.active { display: flex; }
+
+  /* Title Screen */
+  .title-screen {
+    padding: 28px 22px 24px;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 50% 34%, rgba(59,123,191,0.22) 0%, transparent 58%),
+      linear-gradient(175deg, #071526 0%, #0B203B 55%, #123157 100%);
+  }
+  .title-frame {
+    border: 1.5px solid rgba(232,220,196,0.32);
+    padding: 22px 18px;
+    position: relative;
+    background: rgba(7,21,38,0.45);
+  }
+  .title-frame::after {
+    content: "机密档案 · 民国廿六年至四十四年";
+    position: absolute; top: -10px; left: 16px;
+    background: #0B203B; padding: 0 8px;
+    font-size: 10px; color: var(--paper-dark); letter-spacing: 1.5px;
+  }
+  .big-seal {
+    display: inline-block;
+    border: 2px solid var(--cinnabar);
+    background: var(--cinnabar);
+    color: var(--paper-light);
+    padding: 3px 10px; font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .game-title {
+    font-size: 32px; line-height: 1.2; margin: 0 0 6px;
+    color: var(--paper-light); letter-spacing: 2px;
+  }
+  .game-sub {
+    font-size: 11px; color: var(--cyan-light); letter-spacing: 2px; margin-bottom: 16px;
+  }
+  .newspaper-clip {
+    background: var(--paper); color: var(--ink);
+    padding: 12px 14px; border: 1px solid #B8A37E;
+    box-shadow: 3px 4px 0 rgba(0,0,0,0.35);
+    position: relative; margin: 12px 0;
+  }
+  .newspaper-clip::before {
+    content: "《申江旧闻剪报》";
+    display: block; font-size: 10px; font-weight: 700;
+    color: var(--cinnabar); border-bottom: 1px dashed #8B7755;
+    padding-bottom: 3px; margin-bottom: 6px; letter-spacing: 1px;
+  }
+  .newspaper-clip p { margin: 0; font-size: 12px; line-height: 1.65; }
+  .cta-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .btn-primary {
+    background: var(--cinnabar); color: var(--paper-light);
+    border: 1px solid #FF8787; padding: 13px 16px;
+    font-size: 15px; font-weight: 700; letter-spacing: 2px;
+    cursor: pointer; text-align: center;
+    box-shadow: 0 4px 16px rgba(201,42,42,0.4);
+  }
+  .btn-secondary {
+    background: rgba(22,59,102,0.85); color: var(--paper);
+    border: 1px solid rgba(232,220,196,0.4); padding: 11px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .badge-pay {
+    background: var(--cinnabar); color: #FFF; font-size: 10px; padding: 2px 6px; border-radius: 2px;
+    white-space: nowrap; flex-shrink: 0; margin-left: 8px;
+  }
+  .title-footer {
+    text-align: center; font-size: 11px; color: rgba(232,220,196,0.58);
+    line-height: 1.5; margin-top: 10px;
+  }
+
+  /* Game Play Screen */
+  .play-body {
+    padding: 10px 12px 14px;
+    display: flex; flex-direction: column; gap: 9px;
+    flex: 1;
+  }
+  .hook-bar {
+    background: var(--paper); color: var(--ink);
+    padding: 8px 10px; border-left: 4px solid var(--cinnabar);
+    font-size: 12px; line-height: 1.45;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .hook-bar strong { color: var(--cinnabar); }
+  .progress-pill {
+    flex-shrink: 0; background: var(--prussian); color: var(--paper);
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 2px;
+  }
+
+  /* Cyanotype Photo Canvas Area */
+  .photo-stage {
+    position: relative;
+    width: 100%; aspect-ratio: 4 / 3.5;
+    background: #081B33;
+    border: 6px solid var(--paper);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6), inset 0 0 28px rgba(4,12,24,0.85);
+    overflow: hidden;
+    cursor: crosshair;
+  }
+  .photo-stage svg { width: 100%; height: 100%; display: block; }
+  .photo-stage.cinnabar-on {
+    box-shadow: 0 0 22px rgba(224,49,49,0.55), inset 0 0 36px rgba(201,42,42,0.45);
+    border-color: #E03131;
+  }
+  .cinnabar-overlay {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(201,42,42,0.12), rgba(140,16,16,0.38));
+    opacity: 0; transition: opacity .35s;
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 10px;
+  }
+  .photo-stage.cinnabar-on .cinnabar-overlay { opacity: 1; }
+  .cinnabar-secret-note {
+    background: rgba(20,5,5,0.86);
+    border: 1px solid var(--cinnabar-bright);
+    color: #FFC9C9;
+    padding: 8px 10px; font-size: 11.5px; line-height: 1.5;
+    font-weight: 700;
+  }
+  .hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10;
+  }
+  .hotspot.found {
+    border: 3px solid var(--cinnabar-bright);
+    box-shadow: 0 0 12px rgba(224,49,49,0.75), inset 0 0 8px rgba(224,49,49,0.35);
+    background: rgba(201,42,42,0.12);
+  }
+  .hotspot.found::after {
+    content: "异";
+    position: absolute; top: -10px; right: -8px;
+    background: var(--cinnabar); color: #FFF;
+    font-size: 10px; font-weight: 700; width: 18px; height: 18px;
+    line-height: 18px; text-align: center; border-radius: 2px;
+  }
+  .hotspot.hint-pulse {
+    border: 2px dashed #FFE066;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.9; }
+    50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.45; }
+    100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.9; }
+  }
+
+  /* Rules Slip & Clue Log */
+  .rules-card {
+    background: var(--paper-light); color: var(--ink);
+    border: 1px solid var(--paper-dark);
+    padding: 8px 11px; font-size: 11.5px; line-height: 1.5;
+  }
+  .rules-head {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px dashed #A89472; padding-bottom: 4px; margin-bottom: 5px;
+    font-weight: 700; color: var(--prussian);
+  }
+  .rules-list { margin: 0; padding-left: 16px; }
+  .rules-list li { margin-bottom: 2px; }
+  .rules-list li.checked { color: var(--cinnabar); text-decoration: line-through; font-weight: 700; }
+
+  .log-box {
+    background: rgba(7,21,38,0.8);
+    border: 1px solid rgba(232,220,196,0.22);
+    padding: 8px 10px; font-size: 12px; line-height: 1.5;
+    min-height: 54px; color: var(--paper);
+  }
+  .log-box .tag { color: #FF8787; font-weight: 700; }
+
+  .bottom-tools {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .tool-btn {
+    padding: 9px 10px; font-size: 12px; font-weight: 700;
+    border-radius: 3px; cursor: pointer; text-align: center;
+    border: 1px solid rgba(232,220,196,0.35);
+    background: rgba(22,59,102,0.85); color: var(--paper);
+  }
+  .tool-btn.cinnabar {
+    background: rgba(201,42,42,0.22); border-color: var(--cinnabar-bright); color: #FFC9C9;
+  }
+  .tool-btn.cinnabar.on {
+    background: var(--cinnabar); color: #FFF;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: absolute; inset: 0; z-index: 60;
+    background: rgba(5,12,24,0.84);
+    display: none; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%; background: var(--paper-light); color: var(--ink);
+    border: 2px solid var(--prussian);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.7);
+    padding: 16px; position: relative;
+  }
+  .modal-card.dark-red {
+    background: #121826; color: var(--paper);
+    border: 2px solid var(--cinnabar-bright);
+  }
+  .modal-title {
+    font-size: 16px; font-weight: 700; margin: 0 0 8px;
+    color: var(--prussian); border-bottom: 1px dashed #A89472; padding-bottom: 6px;
+  }
+  .modal-card.dark-red .modal-title { color: #FFA8A8; border-color: rgba(224,49,49,0.45); }
+  .modal-card p { font-size: 12.5px; line-height: 1.6; margin: 6px 0; }
+  .choice-btn {
+    width: 100%; text-align: left; margin-top: 8px;
+    padding: 10px 12px; font-size: 12.5px; line-height: 1.45;
+    cursor: pointer; border: 1px solid var(--prussian);
+    background: #FFFDF8; color: var(--ink); font-weight: 700;
+  }
+  .choice-btn:hover { background: #EFE6D5; }
+  .choice-btn.red {
+    background: var(--cinnabar); color: #FFF; border-color: #FF8787; text-align: center;
+  }
+  .choice-btn.iaa {
+    background: #163B66; color: var(--paper-light); border-color: var(--wash-blue); text-align: center;
+  }
+  .close-link {
+    display: block; text-align: center; margin-top: 10px;
+    font-size: 11.5px; color: #A9CBE8; cursor: pointer; text-decoration: underline;
+  }
+
+  /* Summary Screen */
+  .summary-screen { padding: 20px 18px; gap: 12px; }
+  .cert-card {
+    background: var(--paper); color: var(--ink);
+    border: 2px solid var(--prussian); padding: 16px;
+    position: relative;
+  }
+  .stamp-big {
+    position: absolute; top: 14px; right: 14px;
+    border: 2.5px solid var(--cinnabar); color: var(--cinnabar);
+    padding: 4px 8px; font-weight: 700; font-size: 13px;
+    transform: rotate(-10deg);
+  }
+</style>
+</head>
+<body>
+<div class="phone-shell">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="top-left">
+      <span class="seal-mini serif">七号暗房</span>
+      <span class="chapter-label" id="topChapterLabel">蓝晒怪谈 · 试玩原型</span>
+    </div>
+    <div class="top-actions">
+      <button class="chip-btn" id="timidBtn" onclick="toggleTimidMode()">护心符:关</button>
+      <button class="chip-btn red-btn" id="topCinnabarBtn" onclick="handleCinnabarClick()">朱砂阴瞳</button>
+    </div>
+  </div>
+
+  <!-- Screen 1: Title -->
+  <div class="screen title-screen active" id="titleScreen">
+    <div class="title-frame">
+      <div class="big-seal serif">微信 / 抖音小游戏 · 可玩原型</div>
+      <h1 class="game-title serif">蓝晒怪谈<br/>七号暗房</h1>
+      <div class="game-sub">CYANOTYPE TALES · DARKROOM NO.7</div>
+      <div class="newspaper-clip">
+        <p>民国二十六年冬，城南七号照相馆突遭无名大火。十八年后，你应聘成为暗房夜班修复师——<strong>每张蓝晒旧照里，都藏着一条不能违背的《值夜守则》。</strong></p>
+      </div>
+      <div class="cta-stack">
+        <button class="btn-primary serif" onclick="startGame(0)">开始值夜 · 免费畅玩前 3 关</button>
+        <button class="btn-secondary" onclick="openPayModal('archive')">
+          <span>封存档案室（3 关里世界番外）</span>
+          <span class="badge-pay">隐藏付费演示</span>
+        </button>
+        <button class="btn-secondary" onclick="toggleTimidMode()">
+          <span id="titleTimidText">护心符 · 胆小保护模式（去低频音+温和提示）</span>
+          <span class="badge-pay" style="background:#2B593F">点击切换</span>
+        </button>
+      </div>
+    </div>
+    <div class="title-footer">
+      独创「蓝晒老相纸 × 民国旧剪报 × 朱砂印泥」美术风格<br/>
+      0 血腥 · 0 跳脸 · 细思极恐规则怪谈 · 支持 IAA / IAP 双轨变现
+    </div>
+  </div>
+
+  <!-- Screen 2: Gameplay -->
+  <div class="screen" id="playScreen">
+    <div class="play-body">
+      <div class="hook-bar">
+        <div id="hookText"><strong>悬念：</strong>加载中...</div>
+        <div class="progress-pill" id="progressPill">已找 0/3</div>
+      </div>
+
+      <div class="photo-stage" id="photoStage">
+        <div id="svgContainer" style="width:100%;height:100%;"></div>
+        <div id="hotspotsLayer"></div>
+        <div class="cinnabar-overlay">
+          <div class="cinnabar-secret-note" id="cinnabarSecretText"></div>
+        </div>
+      </div>
+
+      <div class="rules-card">
+        <div class="rules-head">
+          <span class="serif">《值夜守则》· 点击上方照片圈出违背守则之处</span>
+          <span style="color:var(--cinnabar);font-size:10.5px;" id="chapterYear">1937年冬</span>
+        </div>
+        <ol class="rules-list" id="rulesList"></ol>
+      </div>
+
+      <div class="log-box" id="logBox">
+        <span class="tag">[暗房记录]</span> 请对照《值夜守则》，点击蓝晒底片上的 3 处异常位置。
+      </div>
+
+      <div class="bottom-tools">
+        <button class="tool-btn" onclick="useHint()">放大镜提示（温和指引）</button>
+        <button class="tool-btn cinnabar" id="bottomCinnabarBtn" onclick="handleCinnabarClick()">开启「朱砂阴瞳」透视</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Summary -->
+  <div class="screen summary-screen" id="summaryScreen">
+    <div class="cert-card">
+      <div class="stamp-big serif">前3关结案</div>
+      <h2 class="serif" style="margin:0 0 8px;color:var(--prussian);">七号暗房 · 试玩结案证书</h2>
+      <p style="font-size:12.5px;line-height:1.65;margin:6px 0;">你已成功完成第 1–3 关夜间档案鉴真！</p>
+      <p style="font-size:12px;line-height:1.6;margin:6px 0;" id="summaryStats"></p>
+      <div style="background:#FDF1F0;border-left:3px solid var(--cinnabar);padding:8px 10px;font-size:12px;color:#8A1C1C;margin-top:8px;">
+        <strong>主线悬念预告（第 4–10 关）：</strong>1943 年钟表行全停在 2:47、1945 年旧报馆头版寻人启事竟是你自己……最终揭开 1937 年大火真凶！
+      </div>
+    </div>
+    <button class="btn-primary serif" onclick="openPayModal('archive')">体验隐藏付费弹窗（封存档案室 / 全解锁）</button>
+    <button class="btn-secondary" onclick="startGame(0)">
+      <span>重新试玩第 1–3 关</span>
+      <span>↻</span>
+    </button>
+  </div>
+
+  <!-- Choice Modal -->
+  <div class="modal-backdrop" id="choiceModal">
+    <div class="modal-card">
+      <h3 class="modal-title serif" id="choiceTitle">异常已全部标记 · 请做值夜抉择</h3>
+      <p id="choiceDesc"></p>
+      <button class="choice-btn" id="choiceBtnA" onclick="selectChoice('A')"></button>
+      <button class="choice-btn" id="choiceBtnB" onclick="selectChoice('B')"></button>
+    </div>
+  </div>
+
+  <!-- Outcome Modal -->
+  <div class="modal-backdrop" id="outcomeModal">
+    <div class="modal-card">
+      <h3 class="modal-title serif" id="outcomeTitle">结案定影</h3>
+      <p id="outcomeText"></p>
+      <button class="choice-btn red serif" id="nextChapterBtn" onclick="goNextChapter()">进入下一夜档案 →</button>
+    </div>
+  </div>
+
+  <!-- Hidden Paid Feature Modal (IAA + IAP Dual-Track Demo) -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal-card dark-red">
+      <h3 class="modal-title serif" id="payTitle">开启隐藏功能 · 「朱砂阴瞳」</h3>
+      <p id="payDesc">普通模式下无法看见底片背面的第二层朱砂红字批注与死者遗言。开启「朱砂阴瞳」可透视全部隐藏真相，解锁主线隐藏真结局《显影于光》！</p>
+      <div style="background:rgba(232,220,196,0.08);border:1px dashed rgba(232,220,196,0.35);padding:8px 10px;font-size:11.5px;margin:8px 0;line-height:1.55;">
+        <strong>合规双轨变现演示：</strong><br/>
+        • <strong>IAA 冷启动阶段（无版号合法上架）：</strong>看激励视频免费试用<br/>
+        • <strong>IAP 爆量阶段（取得版号/联运后）：</strong>¥6 永久开通内购
+      </div>
+      <button class="choice-btn iaa" onclick="unlockCinnabar('iaa')">【IAA 模式演示】观看激励视频 · 免费开启本关朱砂阴瞳</button>
+      <button class="choice-btn red" onclick="unlockCinnabar('iap')">【IAP 内购演示】¥6 永久解锁朱砂阴瞳（模拟支付成功）</button>
+      <span class="close-link" onclick="closePayModal()">暂不开启，继续免费主线</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const CHAPTERS = [
+  {
+    id: 1,
+    year: "1937年冬",
+    title: "第 1 关 · 缺席的全家福",
+    hook: "合影名录写着 6 人，后排肩上却多出一只苍白的手",
+    rules: [
+      "守则一：合影人数须为 6 人，若多出多余肢体或人影，立即朱砂圈出。",
+      "守则二：背景穿衣镜内不得映出镜头之外的拍摄者身影。",
+      "守则三：底部民国年份钢印必须正向印刷，不得倒刻。"
+    ],
+    secret: "【朱砂阴瞳 · 隐藏红字】涂黑的第七个名字缓缓浮现：「周七娘——她不是缺席，她是 1937 年大火夜替全家人挡在暗房门后的人。」",
+    choiceDesc: "客户催促天亮前交片，并私下塞来一块银元要你“修掉所有多余的东西”。",
+    choiceA: "A. 按客户要求修掉多余的手并交片（普通定影）",
+    choiceB: "B. 保留原片并盖章封存入七号柜（真相进度 +1）",
+    outcomeA: "你修掉了那只手。黎明前电话响起，听筒里传来低哑的女声：“谢谢你，现在轮到你站在我身后了。”",
+    outcomeB: "你将原片封存进七号铁柜。柜门合上时，底片边缘渗出一行淡淡的朱砂批注——你离 1937 年的真相近了一步。",
+    anomalies: [
+      { id: "c1_hand", x: 64, y: 40, ruleIdx: 0, name: "肩上第七只手", desc: "女主人左肩搭着一只苍白细长的手，但身后并无站立者（违反守则一）！" },
+      { id: "c1_mirror", x: 20, y: 38, ruleIdx: 1, name: "穿衣镜中背影", desc: "左侧雕花穿衣镜里，映出一个戴暗房围裙的摄影师背影正对着众人微笑（违反守则二）！" },
+      { id: "c1_stamp", x: 82, y: 86, ruleIdx: 2, name: "倒置年份钢印", desc: "右下角水印「廿陆年冬·七日」中的「七」字被刻意倒刻（违反守则三）！" }
+    ],
+    svg: `
+    <svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cy1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0A213D"/><stop offset="100%" stop-color="#174475"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="350" fill="url(#cy1)"/>
+      <!-- Vintage room wainscoting -->
+      <rect x="0" y="240" width="400" height="110" fill="#0B2240" opacity="0.9"/>
+      <line x1="0" y1="240" x2="400" y2="240" stroke="#7FB1E0" stroke-width="1" opacity="0.45"/>
+      <!-- Left Mirror (Anomaly 2) -->
+      <rect x="42" y="55" width="76" height="150" rx="34" fill="#0E3059" stroke="#A9CBE8" stroke-width="2.5"/>
+      <rect x="50" y="64" width="60" height="132" rx="28" fill="#1D5087" opacity="0.65"/>
+      <!-- Eerie silhouette in mirror -->
+      <circle cx="80" cy="108" r="14" fill="#061426"/>
+      <path d="M58 175 Q80 125 102 175 Z" fill="#061426"/>
+      <circle cx="75" cy="106" r="2" fill="#E8DCC4"/>
+      <circle cx="85" cy="106" r="2" fill="#E8DCC4"/>
+      <path d="M74 114 Q80 119 86 114" stroke="#E8DCC4" stroke-width="1.5" fill="none"/>
+      <text x="80" y="220" fill="#A9CBE8" font-size="10" text-anchor="middle" opacity="0.7">穿衣镜</text>
+
+      <!-- Family of 6 silhouettes in cyanotype -->
+      <!-- Back row: 3 adults -->
+      <g fill="#BBD8F2" opacity="0.88">
+        <!-- Man 1 -->
+        <circle cx="170" cy="112" r="16"/><path d="M145 235 L150 140 Q170 130 190 140 L195 235 Z"/>
+        <!-- Matriarch (Anomaly 1 shoulder) -->
+        <circle cx="235" cy="116" r="15"/><path d="M212 235 L217 142 Q235 133 253 142 L258 235 Z"/>
+        <!-- Man 2 -->
+        <circle cx="305" cy="114" r="16"/><path d="M280 235 L285 140 Q305 130 325 140 L330 235 Z"/>
+      </g>
+      <!-- Pale 7th Hand on Matriarch's left shoulder (Anomaly 1) -->
+      <g transform="translate(248,136)">
+        <path d="M0 10 C4 -6, 10 -8, 12 4 C14 -6, 19 -5, 19 6 C22 -2, 26 0, 24 10 C22 18, 6 20, 0 10 Z" fill="#F6EFE2" stroke="#071526" stroke-width="1.2"/>
+      </g>
+      <!-- Front row: 3 seated figures -->
+      <g fill="#8BBBE6" stroke="#0B203B" stroke-width="1.5">
+        <circle cx="185" cy="192" r="13"/><rect x="166" y="208" width="38" height="65" rx="8"/>
+        <circle cx="238" cy="200" r="11"/><rect x="222" y="214" width="32" height="58" rx="7"/>
+        <circle cx="292" cy="192" r="13"/><rect x="273" y="208" width="38" height="65" rx="8"/>
+      </g>
+      <!-- Inverted Watermark Stamp (Anomaly 3) -->
+      <g transform="translate(268,285)">
+        <rect x="0" y="0" width="116" height="34" fill="rgba(7,21,38,0.65)" stroke="#A9CBE8" stroke-dasharray="3 2"/>
+        <text x="10" y="22" fill="#E8DCC4" font-size="13" font-family="serif">民国廿陆·冬</text>
+        <text x="98" y="22" fill="#E8DCC4" font-size="15" font-family="serif" transform="rotate(180 96 17)">七</text>
+      </g>
+      <!-- Cyanotype brush edges -->
+      <rect x="6" y="6" width="388" height="338" fill="none" stroke="#E8DCC4" stroke-width="1" opacity="0.28"/>
+    </svg>`
+  },
+  {
+    id: 2,
+    year: "1939年雨夜",
+    title: "第 2 关 · 末班有轨电车",
+    hook: "车厢里坐满穿雨衣的乘客，玻璃倒影中却空无一人",
+    rules: [
+      "守则一：雨夜乘车地面必有湿脚印，脚下全干的乘客必须标记。",
+      "守则二：末班电车终点站牌只显示「老北站」，其余站名均属异常。",
+      "守则三：车窗玻璃倒影中的人数须与车厢实景一致。"
+    ],
+    secret: "【朱砂阴瞳 · 隐藏红字】起雾的车窗浮现一排反向红字：「别下车，老北站早就拆了，下车的人都留在了底片里。」",
+    choiceDesc: "旧报社编辑催着赶印明晨头版，要求你立刻在照片背面签发鉴定结果。",
+    choiceA: "A. 签发「新闻照片真实」交回旧报馆",
+    choiceB: "B. 盖上「作废封存」朱砂印私自扣留（真相进度 +1）",
+    outcomeA: "次日早报刊登了这张照片。城西整整一周再没人敢搭午夜十二点的电车。",
+    outcomeB: "你扣留了底片，在旧剪报夹层里发现了一张写着「七号暗房」的半截电车票根。",
+    anomalies: [
+      { id: "c2_window", x: 52, y: 27, ruleIdx: 2, name: "空荡车窗倒影", desc: "车厢内坐着多名乘客，雨夜车窗倒影中却空无一人（违反守则三）！" },
+      { id: "c2_dry", x: 76, y: 74, ruleIdx: 0, name: "完全干燥的地面", desc: "右侧长衫男子脚下与伞尖滴水未落，地面干燥如初（违反守则一）！" },
+      { id: "c2_sign", x: 22, y: 18, ruleIdx: 1, name: "被篡改的终点牌", desc: "车头站牌模糊处写的竟是「七号暗房」，而非「老北站」（违反守则二）！" }
+    ],
+    svg: `
+    <svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="350" fill="#081C36"/>
+      <!-- Tram Interior Roof & Windows -->
+      <rect x="20" y="20" width="360" height="310" fill="#0E2E54" stroke="#7FB1E0" stroke-width="1.5"/>
+      <!-- Destination Sign (Anomaly 3) -->
+      <rect x="34" y="34" width="106" height="44" fill="#071526" stroke="#E8DCC4" stroke-width="1.8"/>
+      <text x="87" y="51" fill="#A9CBE8" font-size="9" text-anchor="middle">终点站牌</text>
+      <text x="87" y="69" fill="#E8DCC4" font-size="14" font-weight="bold" text-anchor="middle" font-family="serif">七号暗房</text>
+      <!-- Rainy Window showing EMPTY reflection (Anomaly 1) -->
+      <rect x="155" y="34" width="210" height="106" fill="#061426" stroke="#A9CBE8" stroke-width="2"/>
+      <line x1="175" y1="45" x2="165" y2="95" stroke="#3B7BBF" stroke-width="1.2" opacity="0.6"/>
+      <line x1="225" y1="48" x2="215" y2="118" stroke="#3B7BBF" stroke-width="1.2" opacity="0.6"/>
+      <line x1="305" y1="42" x2="295" y2="108" stroke="#3B7BBF" stroke-width="1.2" opacity="0.6"/>
+      <text x="260" y="92" fill="#5A92C9" font-size="11" text-anchor="middle" opacity="0.8">窗面倒影：空无一人</text>
+      <!-- Tram Floor -->
+      <rect x="20" y="232" width="360" height="98" fill="#0A2240"/>
+      <!-- Passengers inside -->
+      <g fill="#BBD8F2" opacity="0.9">
+        <circle cx="95" cy="172" r="14"/><path d="M72 252 L78 190 Q95 182 112 190 L118 252 Z"/>
+        <circle cx="195" cy="170" r="14"/><path d="M172 252 L178 188 Q195 180 212 188 L218 252 Z"/>
+        <!-- Gentleman with hat & umbrella (Anomaly 2) -->
+        <rect x="284" y="146" width="36" height="6" rx="2"/><rect x="291" y="135" width="22" height="12"/>
+        <circle cx="302" cy="164" r="13"/><path d="M278 252 L284 182 Q302 174 320 182 L326 252 Z"/>
+        <line x1="334" y1="196" x2="334" y2="255" stroke="#E8DCC4" stroke-width="2.5"/>
+      </g>
+      <!-- Wet puddles under left two passengers -->
+      <ellipse cx="95" cy="272" rx="34" ry="9" fill="#3B7BBF" opacity="0.65"/>
+      <ellipse cx="195" cy="272" rx="34" ry="9" fill="#3B7BBF" opacity="0.65"/>
+      <text x="145" y="302" fill="#7FB1E0" font-size="10" text-anchor="middle">湿泥脚印与水渍</text>
+      <!-- Completely dry box under right passenger (Anomaly 2) -->
+      <rect x="266" y="254" width="84" height="36" fill="none" stroke="#E8DCC4" stroke-dasharray="3 3" opacity="0.7"/>
+      <text x="308" y="276" fill="#E8DCC4" font-size="11" text-anchor="middle">地面全干无痕</text>
+    </svg>`
+  },
+  {
+    id: 3,
+    year: "1941年中秋",
+    title: "第 3 关 · 戏院空座票根",
+    hook: "二楼七排七座从未售出，午夜却总传来掌声",
+    rules: [
+      "守则一：二楼「七排七座」为永久空座，不得出现任何随身物件或人影。",
+      "守则二：台下观众应面向戏台，背对戏台直视镜头者立即标记。",
+      "守则三：旧戏单唱词旁不得出现朱砂批点暗语。"
+    ],
+    secret: "【朱砂阴瞳 · 隐藏红字】戏单背面显影出班主遗言：「民国三十年中秋，七号暗房掌柜买断了七排七座，说要替一个看不见的人听完这出戏。」",
+    choiceDesc: "戏院班主战战兢兢递来那张未撕副券的七排七座票根，问你该如何处置。",
+    choiceA: "A. 当场撕毁七排七座票根",
+    choiceB: "B. 将票根夹进《值夜守则》保存（真相进度 +1）",
+    outcomeA: "票根撕碎的瞬间，暗房座钟清脆地响了一下，指针停在了凌晨 2:47。",
+    outcomeB: "票根夹入守则时，与第一夜的封存编号严丝合缝——你发现这三宗案子全指向同一个人。",
+    anomalies: [
+      { id: "c3_fan", x: 76, y: 24, ruleIdx: 0, name: "七排七座的白折扇", desc: "永久空置的二楼七排七座扶手上，竟悬着一把半开的白纸折扇（违反守则一）！" },
+      { id: "c3_head", x: 46, y: 66, ruleIdx: 1, name: "180度回头的观众", desc: "前排观众身体朝向戏台，头颈却诡异扭转直勾勾盯着相机镜头（违反守则二）！" },
+      { id: "c3_playbill", x: 20, y: 80, ruleIdx: 2, name: "戏单藏头红字", desc: "角落泛黄戏单的唱词旁有朱砂点顿，连读竟是「他在看你」（违反守则三）！" }
+    ],
+    svg: `
+    <svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="350" fill="#07172C"/>
+      <!-- Stage Curtain Left -->
+      <path d="M10 15 Q90 35 160 15 L150 165 L10 165 Z" fill="#123661" stroke="#7FB1E0"/>
+      <text x="82" y="96" fill="#A9CBE8" font-size="13" text-anchor="middle" font-family="serif">永安大戏台</text>
+      <!-- Balcony Box 7-7 (Anomaly 1) -->
+      <rect x="242" y="28" width="132" height="106" fill="#0B2240" stroke="#E8DCC4" stroke-width="1.8"/>
+      <text x="308" y="48" fill="#E8DCC4" font-size="11" text-anchor="middle" font-family="serif">二楼 · 七排七座（空）</text>
+      <!-- Floating half-open white fan -->
+      <path d="M308 112 L274 74 A48 48 0 0 1 342 74 Z" fill="#F6EFE2" stroke="#071526" stroke-width="1.5"/>
+      <line x1="308" y1="112" x2="294" y2="68" stroke="#163B66" stroke-width="1"/>
+      <line x1="308" y1="112" x2="308" y2="64" stroke="#163B66" stroke-width="1"/>
+      <line x1="308" y1="112" x2="322" y2="68" stroke="#163B66" stroke-width="1"/>
+
+      <!-- Audience rows -->
+      <g fill="#1B497A" stroke="#7FB1E0" stroke-width="1">
+        <circle cx="110" cy="218" r="15"/><path d="M88 278 Q110 238 132 278 Z"/>
+        <circle cx="260" cy="218" r="15"/><path d="M238 278 Q260 238 282 278 Z"/>
+        <circle cx="330" cy="218" r="15"/><path d="M308 278 Q330 238 352 278 Z"/>
+      </g>
+      <!-- Turned-around spectator staring at camera (Anomaly 2) -->
+      <g>
+        <path d="M162 282 Q185 236 208 282 Z" fill="#2A629E" stroke="#E8DCC4"/>
+        <circle cx="185" cy="216" r="17" fill="#E8DCC4" stroke="#071526" stroke-width="1.5"/>
+        <circle cx="179" cy="214" r="2.6" fill="#071526"/>
+        <circle cx="191" cy="214" r="2.6" fill="#071526"/>
+        <line x1="179" y1="224" x2="191" y2="224" stroke="#071526" stroke-width="1.5"/>
+      </g>
+
+      <!-- Old Playbill Scrap bottom-left (Anomaly 3) -->
+      <g transform="translate(22,238) rotate(-4)">
+        <rect x="0" y="0" width="118" height="86" fill="#E8DCC4" stroke="#8B7755" stroke-width="1.5"/>
+        <text x="59" y="18" fill="#1C1917" font-size="10" font-weight="bold" text-anchor="middle" font-family="serif">《牡丹亭》戏单</text>
+        <text x="12" y="38" fill="#1C1917" font-size="11" font-family="serif"><tspan fill="#C92A2A" font-weight="bold">他</tspan>年旧梦难寻</text>
+        <text x="12" y="54" fill="#1C1917" font-size="11" font-family="serif"><tspan fill="#C92A2A" font-weight="bold">在</tspan>座何人鼓掌</text>
+        <text x="12" y="70" fill="#1C1917" font-size="11" font-family="serif"><tspan fill="#C92A2A" font-weight="bold">看</tspan>客莫问<tspan fill="#C92A2A" font-weight="bold">你</tspan>我</text>
+      </g>
+    </svg>`
+  }
+];
+
+let currentIdx = 0;
+let foundSet = new Set();
+let truthScore = 0;
+let timidMode = false;
+let cinnabarUnlocked = false;
+let cinnabarActive = false;
+let payContext = "cinnabar";
+
+// Subtle Web Audio API darkroom sound (no jump scares!)
+function playTone(type) {
+  if (timidMode) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if (type === "stamp") {
+      osc.type = "triangle"; osc.frequency.setValueAtTime(160, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+      osc.start(); osc.stop(ctx.currentTime + 0.16);
+    } else {
+      osc.type = "sine"; osc.frequency.setValueAtTime(420, ctx.currentTime);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+      osc.start(); osc.stop(ctx.currentTime + 0.1);
+    }
+  } catch (e) {}
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function toggleTimidMode() {
+  timidMode = !timidMode;
+  const btn = document.getElementById("timidBtn");
+  btn.textContent = timidMode ? "护心符:开" : "护心符:关";
+  btn.classList.toggle("active", timidMode);
+  const t = document.getElementById("titleTimidText");
+  if (t) t.textContent = timidMode
+    ? "护心符已开启（静音温和模式 + 免费提示）"
+    : "护心符 · 胆小保护模式（去低频音+温和提示）";
+}
+
+function startGame(idx) {
+  currentIdx = idx;
+  if (idx === 0) truthScore = 0;
+  showScreen("playScreen");
+  loadChapter(idx);
+}
+
+function loadChapter(idx) {
+  const ch = CHAPTERS[idx];
+  foundSet = new Set();
+  cinnabarActive = false;
+  document.getElementById("topChapterLabel").textContent = ch.title;
+  document.getElementById("chapterYear").textContent = ch.year;
+  document.getElementById("hookText").innerHTML = `<strong>悬念：</strong>${ch.hook}`;
+  document.getElementById("progressPill").textContent = `已找 0/${ch.anomalies.length}`;
+  document.getElementById("svgContainer").innerHTML = ch.svg;
+  document.getElementById("cinnabarSecretText").textContent = ch.secret;
+  document.getElementById("photoStage").classList.remove("cinnabar-on");
+  updateCinnabarButtons();
+
+  const rulesList = document.getElementById("rulesList");
+  rulesList.innerHTML = ch.rules.map((r, i) => `<li id="rule_${i}">${r}</li>`).join("");
+
+  const layer = document.getElementById("hotspotsLayer");
+  layer.innerHTML = "";
+  ch.anomalies.forEach(a => {
+    const el = document.createElement("div");
+    el.className = "hotspot";
+    el.id = "hs_" + a.id;
+    el.style.left = a.x + "%";
+    el.style.top = a.y + "%";
+    el.title = "点击检查此处";
+    el.onclick = () => hitAnomaly(a);
+    layer.appendChild(el);
+  });
+
+  document.getElementById("logBox").innerHTML =
+    `<span class="tag">[暗房记录]</span> 请对照《值夜守则》，点击蓝晒照片上违背规则的 ${ch.anomalies.length} 处异常。`;
+}
+
+function hitAnomaly(a) {
+  if (foundSet.has(a.id)) return;
+  foundSet.add(a.id);
+  playTone("stamp");
+  const el = document.getElementById("hs_" + a.id);
+  el.classList.remove("hint-pulse");
+  el.classList.add("found");
+  const ruleLi = document.getElementById("rule_" + a.ruleIdx);
+  if (ruleLi) ruleLi.classList.add("checked");
+
+  const ch = CHAPTERS[currentIdx];
+  document.getElementById("progressPill").textContent = `已找 ${foundSet.size}/${ch.anomalies.length}`;
+  document.getElementById("logBox").innerHTML =
+    `<span class="tag">[朱砂圈出 · ${a.name}]</span> ${a.desc}`;
+
+  if (foundSet.size === ch.anomalies.length) {
+    setTimeout(() => openChoiceModal(ch), 520);
+  }
+}
+
+function useHint() {
+  const ch = CHAPTERS[currentIdx];
+  const next = ch.anomalies.find(a => !foundSet.has(a.id));
+  if (!next) return;
+  playTone("hint");
+  const el = document.getElementById("hs_" + next.id);
+  el.classList.add("hint-pulse");
+  document.getElementById("logBox").innerHTML =
+    `<span class="tag">[放大镜温和提示]</span> 留意「${next.name}」附近的细节（已用虚线圈标出位置）。`;
+}
+
+function handleCinnabarClick() {
+  if (!cinnabarUnlocked) {
+    openPayModal("cinnabar");
+    return;
+  }
+  cinnabarActive = !cinnabarActive;
+  document.getElementById("photoStage").classList.toggle("cinnabar-on", cinnabarActive);
+  updateCinnabarButtons();
+}
+
+function updateCinnabarButtons() {
+  const topBtn = document.getElementById("topCinnabarBtn");
+  const botBtn = document.getElementById("bottomCinnabarBtn");
+  topBtn.classList.toggle("unlocked", cinnabarUnlocked);
+  if (botBtn) {
+    botBtn.classList.toggle("on", cinnabarActive);
+    botBtn.textContent = cinnabarActive
+      ? "关闭「朱砂阴瞳」透视"
+      : (cinnabarUnlocked ? "开启「朱砂阴瞳」透视" : "解锁「朱砂阴瞳」隐藏红字");
+  }
+}
+
+function openPayModal(ctx) {
+  payContext = ctx;
+  const title = document.getElementById("payTitle");
+  const desc = document.getElementById("payDesc");
+  if (ctx === "archive") {
+    title.textContent = "封存档案室 · 3 关隐藏里世界番外";
+    desc.textContent = "包含《凶手视角·第一张蓝晒底片》《前任值夜人的遗书》《第八号显影槽》3 关高能隐藏剧情，并赠送永久「朱砂阴瞳」透视功能！";
+  } else {
+    title.textContent = "开启隐藏功能 · 「朱砂阴瞳」";
+    desc.textContent = "开启后立即显影普通模式看不见的第二层朱砂红字批注与死者遗言，集齐红字可解锁主线隐藏真结局《显影于光》！";
+  }
+  document.getElementById("payModal").classList.add("open");
+}
+
+function closePayModal() {
+  document.getElementById("payModal").classList.remove("open");
+}
+
+function unlockCinnabar(mode) {
+  cinnabarUnlocked = true;
+  closePayModal();
+  updateCinnabarButtons();
+  if (document.getElementById("playScreen").classList.contains("active")) {
+    cinnabarActive = true;
+    document.getElementById("photoStage").classList.add("cinnabar-on");
+    updateCinnabarButtons();
+    document.getElementById("logBox").innerHTML =
+      `<span class="tag">[${mode === "iaa" ? "IAA激励视频" : "IAP内购"}演示成功]</span> 「朱砂阴瞳」已开启，照片下方已显影隐藏红字遗言！`;
+  } else {
+    alert((mode === "iaa" ? "【IAA 激励视频模拟】" : "【IAP ¥6 内购模拟】") + "已成功解锁「朱砂阴瞳」透视权限！点击「开始值夜」即可在关卡中随时开启。");
+  }
+}
+
+function openChoiceModal(ch) {
+  document.getElementById("choiceTitle").textContent = `${ch.title} · 关键抉择`;
+  document.getElementById("choiceDesc").textContent = ch.choiceDesc;
+  document.getElementById("choiceBtnA").textContent = ch.choiceA;
+  document.getElementById("choiceBtnB").textContent = ch.choiceB;
+  document.getElementById("choiceModal").classList.add("open");
+}
+
+function selectChoice(opt) {
+  const ch = CHAPTERS[currentIdx];
+  if (opt === "B") truthScore++;
+  document.getElementById("choiceModal").classList.remove("open");
+  document.getElementById("outcomeTitle").textContent = opt === "B" ? "已盖章封存 · 真相进度 +1" : "已按规交片 · 普通定影";
+  document.getElementById("outcomeText").textContent = opt === "B" ? ch.outcomeB : ch.outcomeA;
+  document.getElementById("nextChapterBtn").textContent =
+    currentIdx < CHAPTERS.length - 1 ? `进入第 ${currentIdx + 2} 关 →` : "查看前 3 关结案证书 →";
+  document.getElementById("outcomeModal").classList.add("open");
+}
+
+function goNextChapter() {
+  document.getElementById("outcomeModal").classList.remove("open");
+  if (currentIdx < CHAPTERS.length - 1) {
+    currentIdx++;
+    loadChapter(currentIdx);
+  } else {
+    document.getElementById("topChapterLabel").textContent = "试玩结案证书";
+    document.getElementById("summaryStats").innerHTML =
+      `• 已完成关卡：<strong>第 1–3 关（100% 通关）</strong><br/>` +
+      `• 收集真相封存数：<strong>${truthScore} / 3</strong>（${truthScore >= 2 ? "已触发真结局伏笔线" : "普通值夜线"}）<br/>` +
+      `• 朱砂阴瞳状态：<strong>${cinnabarUnlocked ? "已解锁透视" : "未开启（可点击下方体验）"}</strong>`;
+    showScreen("summaryScreen");
+  }
+}
+</script>
+</body>
+</html>
