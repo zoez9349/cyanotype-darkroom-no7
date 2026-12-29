@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>蓝晒怪谈：七号暗房 · 可玩原型（第1-3关）</title>
+<title>蓝晒怪谈：七号暗房 · 完整版（10主线+3隐藏关）</title>
 <style>
   :root {
     --deep-blue: #071526;
@@ -17,7 +17,6 @@
     --cinnabar: #C92A2A;
     --cinnabar-bright: #E03131;
     --ink: #1C1917;
-    --muted: #57534E;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
@@ -29,312 +28,142 @@
     overflow: hidden;
   }
   .phone-shell {
-    position: relative;
-    width: 100%; max-width: 430px;
-    height: 100%; max-height: 860px;
+    position: relative; width: 100%; max-width: 430px; height: 100%; max-height: 860px;
     background: linear-gradient(175deg, #071526 0%, #0B203B 55%, #102B4D 100%);
     border: 1px solid rgba(232,220,196,0.22);
     box-shadow: 0 24px 64px rgba(0,0,0,0.75), inset 0 0 60px rgba(5,14,26,0.8);
-    display: flex; flex-direction: column;
-    overflow: hidden;
+    display: flex; flex-direction: column; overflow: hidden;
   }
-  /* Subtle cyanotype cotton-paper grain overlay */
   .phone-shell::before {
-    content: "";
-    position: absolute; inset: 0; pointer-events: none; z-index: 90;
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 90;
     background-image: radial-gradient(rgba(232,220,196,0.045) 1px, transparent 0);
     background-size: 6px 6px;
   }
   .serif { font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif; }
-
-  /* Header */
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px;
-    background: rgba(7,21,38,0.92);
-    border-bottom: 1px solid rgba(232,220,196,0.2);
-    z-index: 20;
-    flex-shrink: 0;
+    padding: 9px 12px; background: rgba(7,21,38,0.94);
+    border-bottom: 1px solid rgba(232,220,196,0.2); z-index: 20; flex-shrink: 0;
   }
-  .top-left { display: flex; align-items: center; gap: 8px; }
+  .top-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
   .seal-mini {
-    background: var(--cinnabar); color: var(--paper-light);
-    font-size: 11px; font-weight: 700; padding: 2px 6px;
-    border: 1px solid #F08C8C; letter-spacing: 1px;
+    background: var(--cinnabar); color: var(--paper-light); font-size: 10.5px; font-weight: 700;
+    padding: 2px 6px; border: 1px solid #F08C8C; cursor: pointer; flex-shrink: 0;
   }
-  .chapter-label { font-size: 13px; font-weight: 700; color: var(--paper); }
-  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .chapter-label { font-size: 12.5px; font-weight: 700; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
   .chip-btn {
-    background: rgba(22,59,102,0.75); color: var(--paper);
-    border: 1px solid rgba(232,220,196,0.3);
-    padding: 4px 8px; font-size: 11px; cursor: pointer;
-    border-radius: 3px; transition: all .2s;
+    background: rgba(22,59,102,0.78); color: var(--paper);
+    border: 1px solid rgba(232,220,196,0.3); padding: 4px 7px; font-size: 10.5px;
+    cursor: pointer; border-radius: 3px; white-space: nowrap;
   }
-  .chip-btn.active {
-    background: #2B593F; border-color: #8CE99A; color: #EBFBEE;
-  }
-  .chip-btn.red-btn {
-    background: rgba(201,42,42,0.2); border-color: var(--cinnabar-bright); color: #FFA8A8;
-  }
-  .chip-btn.red-btn.unlocked {
-    background: var(--cinnabar); color: #FFF; box-shadow: 0 0 12px rgba(224,49,49,0.55);
-  }
+  .chip-btn.active { background: #2B593F; border-color: #8CE99A; color: #EBFBEE; }
+  .chip-btn.red-btn { background: rgba(201,42,42,0.2); border-color: var(--cinnabar-bright); color: #FFA8A8; }
+  .chip-btn.red-btn.unlocked { background: var(--cinnabar); color: #FFF; box-shadow: 0 0 10px rgba(224,49,49,0.55); }
 
-  /* Screens */
   .screen { display: none; flex: 1; flex-direction: column; overflow-y: auto; position: relative; }
   .screen.active { display: flex; }
 
-  /* Title Screen */
-  .title-screen {
-    padding: 28px 22px 24px;
-    justify-content: space-between;
-    background:
-      radial-gradient(circle at 50% 34%, rgba(59,123,191,0.22) 0%, transparent 58%),
-      linear-gradient(175deg, #071526 0%, #0B203B 55%, #123157 100%);
-  }
-  .title-frame {
-    border: 1.5px solid rgba(232,220,196,0.32);
-    padding: 22px 18px;
-    position: relative;
-    background: rgba(7,21,38,0.45);
-  }
+  .title-screen { padding: 24px 20px 20px; justify-content: space-between; }
+  .title-frame { border: 1.5px solid rgba(232,220,196,0.34); padding: 20px 16px; position: relative; background: rgba(7,21,38,0.48); }
   .title-frame::after {
-    content: "机密档案 · 民国廿六年至四十四年";
-    position: absolute; top: -10px; left: 16px;
-    background: #0B203B; padding: 0 8px;
-    font-size: 10px; color: var(--paper-dark); letter-spacing: 1.5px;
+    content: "完整版 · 10主线 + 3封存里世界"; position: absolute; top: -10px; left: 14px;
+    background: #0B203B; padding: 0 8px; font-size: 10px; color: var(--paper-dark); letter-spacing: 1.2px;
   }
-  .big-seal {
-    display: inline-block;
-    border: 2px solid var(--cinnabar);
-    background: var(--cinnabar);
-    color: var(--paper-light);
-    padding: 3px 10px; font-size: 11px; font-weight: 700;
-    letter-spacing: 2px; margin-bottom: 12px;
-  }
-  .game-title {
-    font-size: 32px; line-height: 1.2; margin: 0 0 6px;
-    color: var(--paper-light); letter-spacing: 2px;
-  }
-  .game-sub {
-    font-size: 11px; color: var(--cyan-light); letter-spacing: 2px; margin-bottom: 16px;
-  }
-  .newspaper-clip {
-    background: var(--paper); color: var(--ink);
-    padding: 12px 14px; border: 1px solid #B8A37E;
-    box-shadow: 3px 4px 0 rgba(0,0,0,0.35);
-    position: relative; margin: 12px 0;
-  }
-  .newspaper-clip::before {
-    content: "《申江旧闻剪报》";
-    display: block; font-size: 10px; font-weight: 700;
-    color: var(--cinnabar); border-bottom: 1px dashed #8B7755;
-    padding-bottom: 3px; margin-bottom: 6px; letter-spacing: 1px;
-  }
-  .newspaper-clip p { margin: 0; font-size: 12px; line-height: 1.65; }
-  .cta-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .big-seal { display: inline-block; background: var(--cinnabar); color: var(--paper-light); padding: 3px 10px; font-size: 11px; font-weight: 700; letter-spacing: 2px; margin-bottom: 10px; }
+  .game-title { font-size: 32px; line-height: 1.18; margin: 0 0 6px; color: var(--paper-light); letter-spacing: 2px; }
+  .game-sub { font-size: 10.5px; color: var(--cyan-light); letter-spacing: 2px; margin-bottom: 14px; }
+  .newspaper-clip { background: var(--paper); color: var(--ink); padding: 11px 13px; border: 1px solid #B8A37E; box-shadow: 3px 4px 0 rgba(0,0,0,0.35); margin: 10px 0; }
+  .newspaper-clip::before { content: "《申江旧闻剪报》"; display: block; font-size: 10px; font-weight: 700; color: var(--cinnabar); border-bottom: 1px dashed #8B7755; padding-bottom: 3px; margin-bottom: 6px; }
+  .newspaper-clip p { margin: 0; font-size: 12px; line-height: 1.62; }
+  .cta-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
   .btn-primary {
-    background: var(--cinnabar); color: var(--paper-light);
-    border: 1px solid #FF8787; padding: 13px 16px;
-    font-size: 15px; font-weight: 700; letter-spacing: 2px;
-    cursor: pointer; text-align: center;
-    box-shadow: 0 4px 16px rgba(201,42,42,0.4);
+    background: var(--cinnabar); color: var(--paper-light); border: 1px solid #FF8787;
+    padding: 13px 14px; font-size: 14.5px; font-weight: 700; letter-spacing: 1.5px;
+    cursor: pointer; text-align: center; box-shadow: 0 4px 16px rgba(201,42,42,0.4);
   }
   .btn-secondary {
-    background: rgba(22,59,102,0.85); color: var(--paper);
-    border: 1px solid rgba(232,220,196,0.4); padding: 11px 14px;
-    font-size: 13px; font-weight: 700; cursor: pointer;
+    background: rgba(22,59,102,0.85); color: var(--paper); border: 1px solid rgba(232,220,196,0.38);
+    padding: 10px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     display: flex; align-items: center; justify-content: space-between;
   }
-  .badge-pay {
-    background: var(--cinnabar); color: #FFF; font-size: 10px; padding: 2px 6px; border-radius: 2px;
-    white-space: nowrap; flex-shrink: 0; margin-left: 8px;
-  }
-  .title-footer {
-    text-align: center; font-size: 11px; color: rgba(232,220,196,0.58);
-    line-height: 1.5; margin-top: 10px;
-  }
+  .badge-pay { background: var(--cinnabar); color: #FFF; font-size: 10px; padding: 2px 6px; border-radius: 2px; white-space: nowrap; flex-shrink: 0; margin-left: 8px; }
+  .title-footer { text-align: center; font-size: 10.5px; color: rgba(232,220,196,0.58); line-height: 1.5; margin-top: 8px; }
 
-  /* Game Play Screen */
-  .play-body {
-    padding: 10px 12px 14px;
-    display: flex; flex-direction: column; gap: 9px;
-    flex: 1;
-  }
+  /* Play Screen */
+  .play-body { padding: 9px 11px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
   .hook-bar {
-    background: var(--paper); color: var(--ink);
-    padding: 8px 10px; border-left: 4px solid var(--cinnabar);
-    font-size: 12px; line-height: 1.45;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--paper); color: var(--ink); padding: 7px 9px; border-left: 4px solid var(--cinnabar);
+    font-size: 11.5px; line-height: 1.42; display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .hook-bar strong { color: var(--cinnabar); }
-  .progress-pill {
-    flex-shrink: 0; background: var(--prussian); color: var(--paper);
-    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 2px;
-  }
-
-  /* Cyanotype Photo Canvas Area */
+  .progress-pill { flex-shrink: 0; background: var(--prussian); color: var(--paper); font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 2px; }
   .photo-stage {
-    position: relative;
-    width: 100%; aspect-ratio: 4 / 3.5;
-    background: #081B33;
-    border: 6px solid var(--paper);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.6), inset 0 0 28px rgba(4,12,24,0.85);
-    overflow: hidden;
-    cursor: crosshair;
+    position: relative; width: 100%; aspect-ratio: 4 / 3.5; background: #081B33;
+    border: 5px solid var(--paper); box-shadow: 0 8px 24px rgba(0,0,0,0.6); overflow: hidden; cursor: crosshair;
   }
   .photo-stage svg { width: 100%; height: 100%; display: block; }
-  .photo-stage.cinnabar-on {
-    box-shadow: 0 0 22px rgba(224,49,49,0.55), inset 0 0 36px rgba(201,42,42,0.45);
-    border-color: #E03131;
-  }
+  .photo-stage.cinnabar-on { box-shadow: 0 0 22px rgba(224,49,49,0.55); border-color: #E03131; }
   .cinnabar-overlay {
     position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(circle at 50% 50%, rgba(201,42,42,0.12), rgba(140,16,16,0.38));
-    opacity: 0; transition: opacity .35s;
-    display: flex; flex-direction: column; justify-content: flex-end; padding: 10px;
+    opacity: 0; transition: opacity .3s; display: flex; flex-direction: column; justify-content: flex-end; padding: 9px;
   }
   .photo-stage.cinnabar-on .cinnabar-overlay { opacity: 1; }
-  .cinnabar-secret-note {
-    background: rgba(20,5,5,0.86);
-    border: 1px solid var(--cinnabar-bright);
-    color: #FFC9C9;
-    padding: 8px 10px; font-size: 11.5px; line-height: 1.5;
-    font-weight: 700;
-  }
-  .hotspot {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    width: 54px; height: 54px;
-    border-radius: 50%;
-    cursor: pointer;
-    z-index: 10;
-  }
-  .hotspot.found {
-    border: 3px solid var(--cinnabar-bright);
-    box-shadow: 0 0 12px rgba(224,49,49,0.75), inset 0 0 8px rgba(224,49,49,0.35);
-    background: rgba(201,42,42,0.12);
-  }
-  .hotspot.found::after {
-    content: "异";
-    position: absolute; top: -10px; right: -8px;
-    background: var(--cinnabar); color: #FFF;
-    font-size: 10px; font-weight: 700; width: 18px; height: 18px;
-    line-height: 18px; text-align: center; border-radius: 2px;
-  }
-  .hotspot.hint-pulse {
-    border: 2px dashed #FFE066;
-    animation: pulse 1.2s infinite;
-  }
-  @keyframes pulse {
-    0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.9; }
-    50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.45; }
-    100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.9; }
-  }
-
-  /* Rules Slip & Clue Log */
-  .rules-card {
-    background: var(--paper-light); color: var(--ink);
-    border: 1px solid var(--paper-dark);
-    padding: 8px 11px; font-size: 11.5px; line-height: 1.5;
-  }
-  .rules-head {
-    display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px dashed #A89472; padding-bottom: 4px; margin-bottom: 5px;
-    font-weight: 700; color: var(--prussian);
-  }
+  .cinnabar-secret-note { background: rgba(20,5,5,0.88); border: 1px solid var(--cinnabar-bright); color: #FFC9C9; padding: 7px 9px; font-size: 11px; line-height: 1.48; font-weight: 700; }
+  .hotspot { position: absolute; transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; cursor: pointer; z-index: 10; }
+  .hotspot.found { border: 3px solid var(--cinnabar-bright); box-shadow: 0 0 12px rgba(224,49,49,0.75); background: rgba(201,42,42,0.12); }
+  .hotspot.found::after { content: "异"; position: absolute; top: -9px; right: -7px; background: var(--cinnabar); color: #FFF; font-size: 10px; font-weight: 700; width: 17px; height: 17px; line-height: 17px; text-align: center; }
+  .hotspot.hint-pulse { border: 2px dashed #FFE066; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0% { transform: translate(-50%,-50%) scale(0.95); opacity: .95; } 50% { transform: translate(-50%,-50%) scale(1.12); opacity: .45; } 100% { transform: translate(-50%,-50%) scale(0.95); opacity: .95; } }
+  .rules-card { background: var(--paper-light); color: var(--ink); border: 1px solid var(--paper-dark); padding: 7px 10px; font-size: 11px; line-height: 1.48; }
+  .rules-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #A89472; padding-bottom: 3px; margin-bottom: 4px; font-weight: 700; color: var(--prussian); }
   .rules-list { margin: 0; padding-left: 16px; }
-  .rules-list li { margin-bottom: 2px; }
   .rules-list li.checked { color: var(--cinnabar); text-decoration: line-through; font-weight: 700; }
-
-  .log-box {
-    background: rgba(7,21,38,0.8);
-    border: 1px solid rgba(232,220,196,0.22);
-    padding: 8px 10px; font-size: 12px; line-height: 1.5;
-    min-height: 54px; color: var(--paper);
-  }
+  .log-box { background: rgba(7,21,38,0.82); border: 1px solid rgba(232,220,196,0.22); padding: 7px 9px; font-size: 11.5px; line-height: 1.48; min-height: 48px; }
   .log-box .tag { color: #FF8787; font-weight: 700; }
+  .bottom-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .tool-btn { padding: 8px 9px; font-size: 11.5px; font-weight: 700; border-radius: 3px; cursor: pointer; text-align: center; border: 1px solid rgba(232,220,196,0.35); background: rgba(22,59,102,0.85); color: var(--paper); }
+  .tool-btn.cinnabar { background: rgba(201,42,42,0.22); border-color: var(--cinnabar-bright); color: #FFC9C9; }
+  .tool-btn.cinnabar.on { background: var(--cinnabar); color: #FFF; }
 
-  .bottom-tools {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  /* Chapter Directory Screen */
+  .dir-screen { padding: 14px; gap: 10px; }
+  .dir-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dir-item {
+    background: rgba(11,32,59,0.86); border: 1px solid rgba(232,220,196,0.3);
+    padding: 9px 10px; cursor: pointer; text-align: left; color: var(--paper);
   }
-  .tool-btn {
-    padding: 9px 10px; font-size: 12px; font-weight: 700;
-    border-radius: 3px; cursor: pointer; text-align: center;
-    border: 1px solid rgba(232,220,196,0.35);
-    background: rgba(22,59,102,0.85); color: var(--paper);
-  }
-  .tool-btn.cinnabar {
-    background: rgba(201,42,42,0.22); border-color: var(--cinnabar-bright); color: #FFC9C9;
-  }
-  .tool-btn.cinnabar.on {
-    background: var(--cinnabar); color: #FFF;
-  }
+  .dir-item.done { border-color: #8CE99A; }
+  .dir-item.hidden-ch { border-color: var(--cinnabar-bright); background: rgba(45,12,18,0.86); }
+  .dir-code { font-size: 10px; color: var(--cyan-light); display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .dir-item.hidden-ch .dir-code { color: #FFA8A8; }
+  .dir-name { font-size: 12px; font-weight: 700; line-height: 1.35; }
 
   /* Modals */
-  .modal-backdrop {
-    position: absolute; inset: 0; z-index: 60;
-    background: rgba(5,12,24,0.84);
-    display: none; align-items: center; justify-content: center;
-    padding: 18px;
-  }
+  .modal-backdrop { position: absolute; inset: 0; z-index: 60; background: rgba(5,12,24,0.84); display: none; align-items: center; justify-content: center; padding: 16px; }
   .modal-backdrop.open { display: flex; }
-  .modal-card {
-    width: 100%; background: var(--paper-light); color: var(--ink);
-    border: 2px solid var(--prussian);
-    box-shadow: 0 14px 40px rgba(0,0,0,0.7);
-    padding: 16px; position: relative;
-  }
-  .modal-card.dark-red {
-    background: #121826; color: var(--paper);
-    border: 2px solid var(--cinnabar-bright);
-  }
-  .modal-title {
-    font-size: 16px; font-weight: 700; margin: 0 0 8px;
-    color: var(--prussian); border-bottom: 1px dashed #A89472; padding-bottom: 6px;
-  }
+  .modal-card { width: 100%; background: var(--paper-light); color: var(--ink); border: 2px solid var(--prussian); padding: 15px; }
+  .modal-card.dark-red { background: #121826; color: var(--paper); border: 2px solid var(--cinnabar-bright); }
+  .modal-title { font-size: 15.5px; font-weight: 700; margin: 0 0 8px; color: var(--prussian); border-bottom: 1px dashed #A89472; padding-bottom: 6px; }
   .modal-card.dark-red .modal-title { color: #FFA8A8; border-color: rgba(224,49,49,0.45); }
-  .modal-card p { font-size: 12.5px; line-height: 1.6; margin: 6px 0; }
-  .choice-btn {
-    width: 100%; text-align: left; margin-top: 8px;
-    padding: 10px 12px; font-size: 12.5px; line-height: 1.45;
-    cursor: pointer; border: 1px solid var(--prussian);
-    background: #FFFDF8; color: var(--ink); font-weight: 700;
-  }
-  .choice-btn:hover { background: #EFE6D5; }
-  .choice-btn.red {
-    background: var(--cinnabar); color: #FFF; border-color: #FF8787; text-align: center;
-  }
-  .choice-btn.iaa {
-    background: #163B66; color: var(--paper-light); border-color: var(--wash-blue); text-align: center;
-  }
-  .close-link {
-    display: block; text-align: center; margin-top: 10px;
-    font-size: 11.5px; color: #A9CBE8; cursor: pointer; text-decoration: underline;
-  }
+  .modal-card p { font-size: 12px; line-height: 1.58; margin: 6px 0; }
+  .choice-btn { width: 100%; text-align: left; margin-top: 8px; padding: 10px 11px; font-size: 12px; line-height: 1.45; cursor: pointer; border: 1px solid var(--prussian); background: #FFFDF8; color: var(--ink); font-weight: 700; }
+  .choice-btn.red { background: var(--cinnabar); color: #FFF; border-color: #FF8787; text-align: center; }
+  .choice-btn.iaa { background: #163B66; color: var(--paper-light); border-color: var(--wash-blue); text-align: center; }
+  .close-link { display: block; text-align: center; margin-top: 10px; font-size: 11.5px; color: #A9CBE8; cursor: pointer; text-decoration: underline; }
 
-  /* Summary Screen */
-  .summary-screen { padding: 20px 18px; gap: 12px; }
-  .cert-card {
-    background: var(--paper); color: var(--ink);
-    border: 2px solid var(--prussian); padding: 16px;
-    position: relative;
-  }
-  .stamp-big {
-    position: absolute; top: 14px; right: 14px;
-    border: 2.5px solid var(--cinnabar); color: var(--cinnabar);
-    padding: 4px 8px; font-weight: 700; font-size: 13px;
-    transform: rotate(-10deg);
-  }
+  .summary-screen { padding: 18px 16px; gap: 11px; }
+  .cert-card { background: var(--paper); color: var(--ink); border: 2px solid var(--prussian); padding: 15px; position: relative; }
+  .stamp-big { position: absolute; top: 12px; right: 12px; border: 2.5px solid var(--cinnabar); color: var(--cinnabar); padding: 3px 7px; font-weight: 700; font-size: 12px; transform: rotate(-10deg); }
 </style>
 </head>
 <body>
 <div class="phone-shell">
-  <!-- Top Bar -->
   <div class="topbar">
     <div class="top-left">
-      <span class="seal-mini serif">七号暗房</span>
-      <span class="chapter-label" id="topChapterLabel">蓝晒怪谈 · 试玩原型</span>
+      <span class="seal-mini serif" onclick="openDirectory()">档案目录</span>
+      <span class="chapter-label" id="topChapterLabel">蓝晒怪谈 · 完整版</span>
     </div>
     <div class="top-actions">
       <button class="chip-btn" id="timidBtn" onclick="toggleTimidMode()">护心符:关</button>
@@ -342,41 +171,51 @@
     </div>
   </div>
 
-  <!-- Screen 1: Title -->
+  <!-- Title Screen -->
   <div class="screen title-screen active" id="titleScreen">
     <div class="title-frame">
-      <div class="big-seal serif">微信 / 抖音小游戏 · 可玩原型</div>
+      <div class="big-seal serif">完整版 · 10主线 + 3隐藏里世界</div>
       <h1 class="game-title serif">蓝晒怪谈<br/>七号暗房</h1>
       <div class="game-sub">CYANOTYPE TALES · DARKROOM NO.7</div>
       <div class="newspaper-clip">
         <p>民国二十六年冬，城南七号照相馆突遭无名大火。十八年后，你应聘成为暗房夜班修复师——<strong>每张蓝晒旧照里，都藏着一条不能违背的《值夜守则》。</strong></p>
       </div>
       <div class="cta-stack">
-        <button class="btn-primary serif" onclick="startGame(0)">开始值夜 · 免费畅玩前 3 关</button>
-        <button class="btn-secondary" onclick="openPayModal('archive')">
+        <button class="btn-primary serif" onclick="startGame(0)">开始值夜 · 完整 10 关主线免费玩</button>
+        <button class="btn-secondary" onclick="openDirectory()">
+          <span>档案目录（自由选关 / 查看进度）</span>
+          <span class="badge-pay" style="background:#163B66">13关</span>
+        </button>
+        <button class="btn-secondary" onclick="openArchiveEntry()">
           <span>封存档案室（3 关里世界番外）</span>
-          <span class="badge-pay">隐藏付费演示</span>
+          <span class="badge-pay" id="archiveBadge">隐藏解锁</span>
         </button>
         <button class="btn-secondary" onclick="toggleTimidMode()">
-          <span id="titleTimidText">护心符 · 胆小保护模式（去低频音+温和提示）</span>
+          <span id="titleTimidText">护心符 · 胆小保护模式（静音+温和提示）</span>
           <span class="badge-pay" style="background:#2B593F">点击切换</span>
         </button>
       </div>
     </div>
-    <div class="title-footer">
-      独创「蓝晒老相纸 × 民国旧剪报 × 朱砂印泥」美术风格<br/>
-      0 血腥 · 0 跳脸 · 细思极恐规则怪谈 · 支持 IAA / IAP 双轨变现
-    </div>
+    <div class="title-footer">独创「蓝晒老相纸 × 民国旧剪报 × 朱砂印泥」工艺美学<br/>0 血腥 · 0 跳脸 · 自动存档 · 四大结局等你破局</div>
   </div>
 
-  <!-- Screen 2: Gameplay -->
+  <!-- Directory Screen -->
+  <div class="screen dir-screen" id="dirScreen">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 class="serif" style="margin:0;color:var(--paper-light);">七号暗房 · 全部 13 宗档案</h3>
+      <button class="chip-btn" onclick="showScreen('titleScreen')">返回首页</button>
+    </div>
+    <div style="font-size:11px;color:var(--cyan-light);">主线 1–10 关全免费可自由切换；封存档案室 A–C 需开启隐藏权限体验</div>
+    <div class="dir-grid" id="dirGrid"></div>
+  </div>
+
+  <!-- Play Screen -->
   <div class="screen" id="playScreen">
     <div class="play-body">
       <div class="hook-bar">
         <div id="hookText"><strong>悬念：</strong>加载中...</div>
         <div class="progress-pill" id="progressPill">已找 0/3</div>
       </div>
-
       <div class="photo-stage" id="photoStage">
         <div id="svgContainer" style="width:100%;height:100%;"></div>
         <div id="hotspotsLayer"></div>
@@ -384,48 +223,38 @@
           <div class="cinnabar-secret-note" id="cinnabarSecretText"></div>
         </div>
       </div>
-
       <div class="rules-card">
         <div class="rules-head">
-          <span class="serif">《值夜守则》· 点击上方照片圈出违背守则之处</span>
-          <span style="color:var(--cinnabar);font-size:10.5px;" id="chapterYear">1937年冬</span>
+          <span class="serif">《值夜守则》· 点击蓝晒照片圈出违背之处</span>
+          <span style="color:var(--cinnabar);font-size:10px;" id="chapterYear">1937年冬</span>
         </div>
         <ol class="rules-list" id="rulesList"></ol>
       </div>
-
-      <div class="log-box" id="logBox">
-        <span class="tag">[暗房记录]</span> 请对照《值夜守则》，点击蓝晒底片上的 3 处异常位置。
-      </div>
-
+      <div class="log-box" id="logBox"></div>
       <div class="bottom-tools">
-        <button class="tool-btn" onclick="useHint()">放大镜提示（温和指引）</button>
-        <button class="tool-btn cinnabar" id="bottomCinnabarBtn" onclick="handleCinnabarClick()">开启「朱砂阴瞳」透视</button>
+        <button class="tool-btn" onclick="useHint()">放大镜温和提示</button>
+        <button class="tool-btn cinnabar" id="bottomCinnabarBtn" onclick="handleCinnabarClick()">开启「朱砂阴瞳」</button>
       </div>
     </div>
   </div>
 
-  <!-- Screen 3: Summary -->
+  <!-- Summary / Ending Screen -->
   <div class="screen summary-screen" id="summaryScreen">
     <div class="cert-card">
-      <div class="stamp-big serif">前3关结案</div>
-      <h2 class="serif" style="margin:0 0 8px;color:var(--prussian);">七号暗房 · 试玩结案证书</h2>
-      <p style="font-size:12.5px;line-height:1.65;margin:6px 0;">你已成功完成第 1–3 关夜间档案鉴真！</p>
-      <p style="font-size:12px;line-height:1.6;margin:6px 0;" id="summaryStats"></p>
-      <div style="background:#FDF1F0;border-left:3px solid var(--cinnabar);padding:8px 10px;font-size:12px;color:#8A1C1C;margin-top:8px;">
-        <strong>主线悬念预告（第 4–10 关）：</strong>1943 年钟表行全停在 2:47、1945 年旧报馆头版寻人启事竟是你自己……最终揭开 1937 年大火真凶！
-      </div>
+      <div class="stamp-big serif" id="endingStamp">终局定影</div>
+      <h2 class="serif" style="margin:0 0 6px;color:var(--prussian);" id="endingTitle">七号暗房 · 结案证书</h2>
+      <p style="font-size:12px;line-height:1.6;margin:6px 0;" id="endingNarrative"></p>
+      <p style="font-size:11.5px;line-height:1.6;margin:6px 0;" id="summaryStats"></p>
     </div>
-    <button class="btn-primary serif" onclick="openPayModal('archive')">体验隐藏付费弹窗（封存档案室 / 全解锁）</button>
-    <button class="btn-secondary" onclick="startGame(0)">
-      <span>重新试玩第 1–3 关</span>
-      <span>↻</span>
-    </button>
+    <button class="btn-primary serif" onclick="openArchiveEntry()">进入「封存档案室」3 关里世界番外 →</button>
+    <button class="btn-secondary" onclick="openDirectory()"><span>打开档案目录（重玩任意关卡）</span><span>☰</span></button>
+    <button class="btn-secondary" onclick="resetProgress()"><span>清空存档重新值夜</span><span>↻</span></button>
   </div>
 
   <!-- Choice Modal -->
   <div class="modal-backdrop" id="choiceModal">
     <div class="modal-card">
-      <h3 class="modal-title serif" id="choiceTitle">异常已全部标记 · 请做值夜抉择</h3>
+      <h3 class="modal-title serif" id="choiceTitle">异常已全部圈破 · 请做抉择</h3>
       <p id="choiceDesc"></p>
       <button class="choice-btn" id="choiceBtnA" onclick="selectChoice('A')"></button>
       <button class="choice-btn" id="choiceBtnB" onclick="selectChoice('B')"></button>
@@ -437,236 +266,43 @@
     <div class="modal-card">
       <h3 class="modal-title serif" id="outcomeTitle">结案定影</h3>
       <p id="outcomeText"></p>
-      <button class="choice-btn red serif" id="nextChapterBtn" onclick="goNextChapter()">进入下一夜档案 →</button>
+      <button class="choice-btn red serif" id="nextChapterBtn" onclick="goNextChapter()">进入下一夜 →</button>
     </div>
   </div>
 
-  <!-- Hidden Paid Feature Modal (IAA + IAP Dual-Track Demo) -->
+  <!-- Dual-Track Pay / IAA Unlock Modal -->
   <div class="modal-backdrop" id="payModal">
     <div class="modal-card dark-red">
-      <h3 class="modal-title serif" id="payTitle">开启隐藏功能 · 「朱砂阴瞳」</h3>
-      <p id="payDesc">普通模式下无法看见底片背面的第二层朱砂红字批注与死者遗言。开启「朱砂阴瞳」可透视全部隐藏真相，解锁主线隐藏真结局《显影于光》！</p>
-      <div style="background:rgba(232,220,196,0.08);border:1px dashed rgba(232,220,196,0.35);padding:8px 10px;font-size:11.5px;margin:8px 0;line-height:1.55;">
-        <strong>合规双轨变现演示：</strong><br/>
-        • <strong>IAA 冷启动阶段（无版号合法上架）：</strong>看激励视频免费试用<br/>
-        • <strong>IAP 爆量阶段（取得版号/联运后）：</strong>¥6 永久开通内购
-      </div>
-      <button class="choice-btn iaa" onclick="unlockCinnabar('iaa')">【IAA 模式演示】观看激励视频 · 免费开启本关朱砂阴瞳</button>
-      <button class="choice-btn red" onclick="unlockCinnabar('iap')">【IAP 内购演示】¥6 永久解锁朱砂阴瞳（模拟支付成功）</button>
+      <h3 class="modal-title serif" id="payTitle">开启隐藏功能 · 「朱砂阴瞳」与封存档案室</h3>
+      <p id="payDesc">开启后可透视全部 13 关隐藏朱砂红字遗言，并永久解锁「封存档案室」3 关里世界番外（凶手视角 / 林默遗书 / 第八号显影槽），冲刺 SSS 完美破局真结局！</p>
+      <button class="choice-btn iaa" onclick="unlockAll('iaa')">【IAA 免费模式】模拟看激励视频 · 免费解锁全部隐藏功能</button>
+      <button class="choice-btn red" onclick="unlockAll('iap')">【IAP 内购演示】¥18 典藏全解锁（模拟支付成功）</button>
       <span class="close-link" onclick="closePayModal()">暂不开启，继续免费主线</span>
     </div>
   </div>
 </div>
 
 <script>
-const CHAPTERS = [
-  {
-    id: 1,
-    year: "1937年冬",
-    title: "第 1 关 · 缺席的全家福",
-    hook: "合影名录写着 6 人，后排肩上却多出一只苍白的手",
-    rules: [
-      "守则一：合影人数须为 6 人，若多出多余肢体或人影，立即朱砂圈出。",
-      "守则二：背景穿衣镜内不得映出镜头之外的拍摄者身影。",
-      "守则三：底部民国年份钢印必须正向印刷，不得倒刻。"
-    ],
-    secret: "【朱砂阴瞳 · 隐藏红字】涂黑的第七个名字缓缓浮现：「周七娘——她不是缺席，她是 1937 年大火夜替全家人挡在暗房门后的人。」",
-    choiceDesc: "客户催促天亮前交片，并私下塞来一块银元要你“修掉所有多余的东西”。",
-    choiceA: "A. 按客户要求修掉多余的手并交片（普通定影）",
-    choiceB: "B. 保留原片并盖章封存入七号柜（真相进度 +1）",
-    outcomeA: "你修掉了那只手。黎明前电话响起，听筒里传来低哑的女声：“谢谢你，现在轮到你站在我身后了。”",
-    outcomeB: "你将原片封存进七号铁柜。柜门合上时，底片边缘渗出一行淡淡的朱砂批注——你离 1937 年的真相近了一步。",
-    anomalies: [
-      { id: "c1_hand", x: 64, y: 40, ruleIdx: 0, name: "肩上第七只手", desc: "女主人左肩搭着一只苍白细长的手，但身后并无站立者（违反守则一）！" },
-      { id: "c1_mirror", x: 20, y: 38, ruleIdx: 1, name: "穿衣镜中背影", desc: "左侧雕花穿衣镜里，映出一个戴暗房围裙的摄影师背影正对着众人微笑（违反守则二）！" },
-      { id: "c1_stamp", x: 82, y: 86, ruleIdx: 2, name: "倒置年份钢印", desc: "右下角水印「廿陆年冬·七日」中的「七」字被刻意倒刻（违反守则三）！" }
-    ],
-    svg: `
-    <svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="cy1" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0A213D"/><stop offset="100%" stop-color="#174475"/>
-        </linearGradient>
-      </defs>
-      <rect width="400" height="350" fill="url(#cy1)"/>
-      <!-- Vintage room wainscoting -->
-      <rect x="0" y="240" width="400" height="110" fill="#0B2240" opacity="0.9"/>
-      <line x1="0" y1="240" x2="400" y2="240" stroke="#7FB1E0" stroke-width="1" opacity="0.45"/>
-      <!-- Left Mirror (Anomaly 2) -->
-      <rect x="42" y="55" width="76" height="150" rx="34" fill="#0E3059" stroke="#A9CBE8" stroke-width="2.5"/>
-      <rect x="50" y="64" width="60" height="132" rx="28" fill="#1D5087" opacity="0.65"/>
-      <!-- Eerie silhouette in mirror -->
-      <circle cx="80" cy="108" r="14" fill="#061426"/>
-      <path d="M58 175 Q80 125 102 175 Z" fill="#061426"/>
-      <circle cx="75" cy="106" r="2" fill="#E8DCC4"/>
-      <circle cx="85" cy="106" r="2" fill="#E8DCC4"/>
-      <path d="M74 114 Q80 119 86 114" stroke="#E8DCC4" stroke-width="1.5" fill="none"/>
-      <text x="80" y="220" fill="#A9CBE8" font-size="10" text-anchor="middle" opacity="0.7">穿衣镜</text>
-
-      <!-- Family of 6 silhouettes in cyanotype -->
-      <!-- Back row: 3 adults -->
-      <g fill="#BBD8F2" opacity="0.88">
-        <!-- Man 1 -->
-        <circle cx="170" cy="112" r="16"/><path d="M145 235 L150 140 Q170 130 190 140 L195 235 Z"/>
-        <!-- Matriarch (Anomaly 1 shoulder) -->
-        <circle cx="235" cy="116" r="15"/><path d="M212 235 L217 142 Q235 133 253 142 L258 235 Z"/>
-        <!-- Man 2 -->
-        <circle cx="305" cy="114" r="16"/><path d="M280 235 L285 140 Q305 130 325 140 L330 235 Z"/>
-      </g>
-      <!-- Pale 7th Hand on Matriarch's left shoulder (Anomaly 1) -->
-      <g transform="translate(248,136)">
-        <path d="M0 10 C4 -6, 10 -8, 12 4 C14 -6, 19 -5, 19 6 C22 -2, 26 0, 24 10 C22 18, 6 20, 0 10 Z" fill="#F6EFE2" stroke="#071526" stroke-width="1.2"/>
-      </g>
-      <!-- Front row: 3 seated figures -->
-      <g fill="#8BBBE6" stroke="#0B203B" stroke-width="1.5">
-        <circle cx="185" cy="192" r="13"/><rect x="166" y="208" width="38" height="65" rx="8"/>
-        <circle cx="238" cy="200" r="11"/><rect x="222" y="214" width="32" height="58" rx="7"/>
-        <circle cx="292" cy="192" r="13"/><rect x="273" y="208" width="38" height="65" rx="8"/>
-      </g>
-      <!-- Inverted Watermark Stamp (Anomaly 3) -->
-      <g transform="translate(268,285)">
-        <rect x="0" y="0" width="116" height="34" fill="rgba(7,21,38,0.65)" stroke="#A9CBE8" stroke-dasharray="3 2"/>
-        <text x="10" y="22" fill="#E8DCC4" font-size="13" font-family="serif">民国廿陆·冬</text>
-        <text x="98" y="22" fill="#E8DCC4" font-size="15" font-family="serif" transform="rotate(180 96 17)">七</text>
-      </g>
-      <!-- Cyanotype brush edges -->
-      <rect x="6" y="6" width="388" height="338" fill="none" stroke="#E8DCC4" stroke-width="1" opacity="0.28"/>
-    </svg>`
-  },
-  {
-    id: 2,
-    year: "1939年雨夜",
-    title: "第 2 关 · 末班有轨电车",
-    hook: "车厢里坐满穿雨衣的乘客，玻璃倒影中却空无一人",
-    rules: [
-      "守则一：雨夜乘车地面必有湿脚印，脚下全干的乘客必须标记。",
-      "守则二：末班电车终点站牌只显示「老北站」，其余站名均属异常。",
-      "守则三：车窗玻璃倒影中的人数须与车厢实景一致。"
-    ],
-    secret: "【朱砂阴瞳 · 隐藏红字】起雾的车窗浮现一排反向红字：「别下车，老北站早就拆了，下车的人都留在了底片里。」",
-    choiceDesc: "旧报社编辑催着赶印明晨头版，要求你立刻在照片背面签发鉴定结果。",
-    choiceA: "A. 签发「新闻照片真实」交回旧报馆",
-    choiceB: "B. 盖上「作废封存」朱砂印私自扣留（真相进度 +1）",
-    outcomeA: "次日早报刊登了这张照片。城西整整一周再没人敢搭午夜十二点的电车。",
-    outcomeB: "你扣留了底片，在旧剪报夹层里发现了一张写着「七号暗房」的半截电车票根。",
-    anomalies: [
-      { id: "c2_window", x: 52, y: 27, ruleIdx: 2, name: "空荡车窗倒影", desc: "车厢内坐着多名乘客，雨夜车窗倒影中却空无一人（违反守则三）！" },
-      { id: "c2_dry", x: 76, y: 74, ruleIdx: 0, name: "完全干燥的地面", desc: "右侧长衫男子脚下与伞尖滴水未落，地面干燥如初（违反守则一）！" },
-      { id: "c2_sign", x: 22, y: 18, ruleIdx: 1, name: "被篡改的终点牌", desc: "车头站牌模糊处写的竟是「七号暗房」，而非「老北站」（违反守则二）！" }
-    ],
-    svg: `
-    <svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
-      <rect width="400" height="350" fill="#081C36"/>
-      <!-- Tram Interior Roof & Windows -->
-      <rect x="20" y="20" width="360" height="310" fill="#0E2E54" stroke="#7FB1E0" stroke-width="1.5"/>
-      <!-- Destination Sign (Anomaly 3) -->
-      <rect x="34" y="34" width="106" height="44" fill="#071526" stroke="#E8DCC4" stroke-width="1.8"/>
-      <text x="87" y="51" fill="#A9CBE8" font-size="9" text-anchor="middle">终点站牌</text>
-      <text x="87" y="69" fill="#E8DCC4" font-size="14" font-weight="bold" text-anchor="middle" font-family="serif">七号暗房</text>
-      <!-- Rainy Window showing EMPTY reflection (Anomaly 1) -->
-      <rect x="155" y="34" width="210" height="106" fill="#061426" stroke="#A9CBE8" stroke-width="2"/>
-      <line x1="175" y1="45" x2="165" y2="95" stroke="#3B7BBF" stroke-width="1.2" opacity="0.6"/>
-      <line x1="225" y1="48" x2="215" y2="118" stroke="#3B7BBF" stroke-width="1.2" opacity="0.6"/>
-      <line x1="305" y1="42" x2="295" y2="108" stroke="#3B7BBF" stroke-width="1.2" opacity="0.6"/>
-      <text x="260" y="92" fill="#5A92C9" font-size="11" text-anchor="middle" opacity="0.8">窗面倒影：空无一人</text>
-      <!-- Tram Floor -->
-      <rect x="20" y="232" width="360" height="98" fill="#0A2240"/>
-      <!-- Passengers inside -->
-      <g fill="#BBD8F2" opacity="0.9">
-        <circle cx="95" cy="172" r="14"/><path d="M72 252 L78 190 Q95 182 112 190 L118 252 Z"/>
-        <circle cx="195" cy="170" r="14"/><path d="M172 252 L178 188 Q195 180 212 188 L218 252 Z"/>
-        <!-- Gentleman with hat & umbrella (Anomaly 2) -->
-        <rect x="284" y="146" width="36" height="6" rx="2"/><rect x="291" y="135" width="22" height="12"/>
-        <circle cx="302" cy="164" r="13"/><path d="M278 252 L284 182 Q302 174 320 182 L326 252 Z"/>
-        <line x1="334" y1="196" x2="334" y2="255" stroke="#E8DCC4" stroke-width="2.5"/>
-      </g>
-      <!-- Wet puddles under left two passengers -->
-      <ellipse cx="95" cy="272" rx="34" ry="9" fill="#3B7BBF" opacity="0.65"/>
-      <ellipse cx="195" cy="272" rx="34" ry="9" fill="#3B7BBF" opacity="0.65"/>
-      <text x="145" y="302" fill="#7FB1E0" font-size="10" text-anchor="middle">湿泥脚印与水渍</text>
-      <!-- Completely dry box under right passenger (Anomaly 2) -->
-      <rect x="266" y="254" width="84" height="36" fill="none" stroke="#E8DCC4" stroke-dasharray="3 3" opacity="0.7"/>
-      <text x="308" y="276" fill="#E8DCC4" font-size="11" text-anchor="middle">地面全干无痕</text>
-    </svg>`
-  },
-  {
-    id: 3,
-    year: "1941年中秋",
-    title: "第 3 关 · 戏院空座票根",
-    hook: "二楼七排七座从未售出，午夜却总传来掌声",
-    rules: [
-      "守则一：二楼「七排七座」为永久空座，不得出现任何随身物件或人影。",
-      "守则二：台下观众应面向戏台，背对戏台直视镜头者立即标记。",
-      "守则三：旧戏单唱词旁不得出现朱砂批点暗语。"
-    ],
-    secret: "【朱砂阴瞳 · 隐藏红字】戏单背面显影出班主遗言：「民国三十年中秋，七号暗房掌柜买断了七排七座，说要替一个看不见的人听完这出戏。」",
-    choiceDesc: "戏院班主战战兢兢递来那张未撕副券的七排七座票根，问你该如何处置。",
-    choiceA: "A. 当场撕毁七排七座票根",
-    choiceB: "B. 将票根夹进《值夜守则》保存（真相进度 +1）",
-    outcomeA: "票根撕碎的瞬间，暗房座钟清脆地响了一下，指针停在了凌晨 2:47。",
-    outcomeB: "票根夹入守则时，与第一夜的封存编号严丝合缝——你发现这三宗案子全指向同一个人。",
-    anomalies: [
-      { id: "c3_fan", x: 76, y: 24, ruleIdx: 0, name: "七排七座的白折扇", desc: "永久空置的二楼七排七座扶手上，竟悬着一把半开的白纸折扇（违反守则一）！" },
-      { id: "c3_head", x: 46, y: 66, ruleIdx: 1, name: "180度回头的观众", desc: "前排观众身体朝向戏台，头颈却诡异扭转直勾勾盯着相机镜头（违反守则二）！" },
-      { id: "c3_playbill", x: 20, y: 80, ruleIdx: 2, name: "戏单藏头红字", desc: "角落泛黄戏单的唱词旁有朱砂点顿，连读竟是「他在看你」（违反守则三）！" }
-    ],
-    svg: `
-    <svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
-      <rect width="400" height="350" fill="#07172C"/>
-      <!-- Stage Curtain Left -->
-      <path d="M10 15 Q90 35 160 15 L150 165 L10 165 Z" fill="#123661" stroke="#7FB1E0"/>
-      <text x="82" y="96" fill="#A9CBE8" font-size="13" text-anchor="middle" font-family="serif">永安大戏台</text>
-      <!-- Balcony Box 7-7 (Anomaly 1) -->
-      <rect x="242" y="28" width="132" height="106" fill="#0B2240" stroke="#E8DCC4" stroke-width="1.8"/>
-      <text x="308" y="48" fill="#E8DCC4" font-size="11" text-anchor="middle" font-family="serif">二楼 · 七排七座（空）</text>
-      <!-- Floating half-open white fan -->
-      <path d="M308 112 L274 74 A48 48 0 0 1 342 74 Z" fill="#F6EFE2" stroke="#071526" stroke-width="1.5"/>
-      <line x1="308" y1="112" x2="294" y2="68" stroke="#163B66" stroke-width="1"/>
-      <line x1="308" y1="112" x2="308" y2="64" stroke="#163B66" stroke-width="1"/>
-      <line x1="308" y1="112" x2="322" y2="68" stroke="#163B66" stroke-width="1"/>
-
-      <!-- Audience rows -->
-      <g fill="#1B497A" stroke="#7FB1E0" stroke-width="1">
-        <circle cx="110" cy="218" r="15"/><path d="M88 278 Q110 238 132 278 Z"/>
-        <circle cx="260" cy="218" r="15"/><path d="M238 278 Q260 238 282 278 Z"/>
-        <circle cx="330" cy="218" r="15"/><path d="M308 278 Q330 238 352 278 Z"/>
-      </g>
-      <!-- Turned-around spectator staring at camera (Anomaly 2) -->
-      <g>
-        <path d="M162 282 Q185 236 208 282 Z" fill="#2A629E" stroke="#E8DCC4"/>
-        <circle cx="185" cy="216" r="17" fill="#E8DCC4" stroke="#071526" stroke-width="1.5"/>
-        <circle cx="179" cy="214" r="2.6" fill="#071526"/>
-        <circle cx="191" cy="214" r="2.6" fill="#071526"/>
-        <line x1="179" y1="224" x2="191" y2="224" stroke="#071526" stroke-width="1.5"/>
-      </g>
-
-      <!-- Old Playbill Scrap bottom-left (Anomaly 3) -->
-      <g transform="translate(22,238) rotate(-4)">
-        <rect x="0" y="0" width="118" height="86" fill="#E8DCC4" stroke="#8B7755" stroke-width="1.5"/>
-        <text x="59" y="18" fill="#1C1917" font-size="10" font-weight="bold" text-anchor="middle" font-family="serif">《牡丹亭》戏单</text>
-        <text x="12" y="38" fill="#1C1917" font-size="11" font-family="serif"><tspan fill="#C92A2A" font-weight="bold">他</tspan>年旧梦难寻</text>
-        <text x="12" y="54" fill="#1C1917" font-size="11" font-family="serif"><tspan fill="#C92A2A" font-weight="bold">在</tspan>座何人鼓掌</text>
-        <text x="12" y="70" fill="#1C1917" font-size="11" font-family="serif"><tspan fill="#C92A2A" font-weight="bold">看</tspan>客莫问<tspan fill="#C92A2A" font-weight="bold">你</tspan>我</text>
-      </g>
-    </svg>`
-  }
-];
-
+const CHAPTERS = [{"id": 1, "code": "档案 01", "year": "1937年冬", "title": "第 1 关 · 缺席的全家福", "hook": "开业合影名录写着 6 人，后排女主人肩上却多出一只苍白的手", "rules": ["守则一：合影人数须为 6 人，若多出多余肢体或人影，立即朱砂圈出。", "守则二：背景穿衣镜内不得映出镜头之外的拍摄者身影。", "守则三：底部民国年份钢印必须正向印刷，不得倒刻。"], "secret": "【朱砂阴瞳 · 隐藏红字】涂黑的第七个名字缓缓浮现：「周七娘——她不是缺席，她是 1937 年大火夜替全家人挡在暗房门后的人。」", "choiceDesc": "周氏绸缎庄掌柜催促天亮前交片，并私下塞来一块银元要你“修掉所有多余的东西”。", "choiceA": "A. 按客户要求修掉多余的手并交片（普通定影）", "choiceB": "B. 保留原片并盖章封存入七号柜（真相进度 +1）", "outcomeA": "你修掉了那只手。黎明前电话响起，听筒里传来低哑的女声：“谢谢你，现在轮到你站在我身后了。”", "outcomeB": "你将原片封存进七号铁柜。柜门合上时，底片边缘渗出一行淡淡的朱砂编号：07-A。", "anomalies": [{"id": "c1_hand", "x": 64, "y": 40, "ruleIdx": 0, "name": "肩上第七只手", "desc": "女主人左肩搭着一只苍白细长的手，但身后并无站立者（违反守则一）！"}, {"id": "c1_mirror", "x": 20, "y": 38, "ruleIdx": 1, "name": "穿衣镜中背影", "desc": "左侧雕花穿衣镜里，映出一个戴暗房围裙的摄影师背影正对着众人微笑（违反守则二）！"}, {"id": "c1_stamp", "x": 82, "y": 86, "ruleIdx": 2, "name": "倒置年份钢印", "desc": "右下角水印「民国廿陆·冬·七」中的「七」字被刻意倒刻（违反守则三）！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"url(#cyBg)\"/>\n      <rect x=\"0\" y=\"236\" width=\"400\" height=\"114\" fill=\"#081C36\" opacity=\"0.92\"/>\n      <line x1=\"0\" y1=\"236\" x2=\"400\" y2=\"236\" stroke=\"#85B8E6\" stroke-width=\"1\" opacity=\"0.45\"/>\n      <!-- Wall paneling lines -->\n      <line x1=\"130\" y1=\"20\" x2=\"130\" y2=\"236\" stroke=\"#5A92C9\" stroke-width=\"0.7\" opacity=\"0.25\"/>\n      <line x1=\"365\" y1=\"20\" x2=\"365\" y2=\"236\" stroke=\"#5A92C9\" stroke-width=\"0.7\" opacity=\"0.25\"/>\n      <!-- Carved Mirror (Anomaly 2) -->\n      <rect x=\"38\" y=\"48\" width=\"80\" height=\"158\" rx=\"38\" fill=\"#0A274B\" stroke=\"#BBD8F2\" stroke-width=\"2.6\"/>\n      <rect x=\"46\" y=\"57\" width=\"64\" height=\"140\" rx=\"30\" fill=\"#18477A\" opacity=\"0.72\"/>\n      <circle cx=\"78\" cy=\"104\" r=\"14\" fill=\"#051121\"/>\n      <path d=\"M55 178 Q78 122 101 178 Z\" fill=\"#051121\"/>\n      <circle cx=\"73\" cy=\"102\" r=\"2.2\" fill=\"#E8DCC4\"/><circle cx=\"83\" cy=\"102\" r=\"2.2\" fill=\"#E8DCC4\"/>\n      <path d=\"M71 111 Q78 117 85 111\" stroke=\"#E8DCC4\" stroke-width=\"1.5\" fill=\"none\"/>\n      <text x=\"78\" y=\"222\" fill=\"#A9CBE8\" font-size=\"10\" text-anchor=\"middle\" opacity=\"0.8\">雕花穿衣镜</text>\n      <!-- Family of 6 -->\n      <g fill=\"#C2DDF5\" opacity=\"0.9\">\n        <circle cx=\"170\" cy=\"110\" r=\"16\"/><path d=\"M144 236 L149 138 Q170 128 191 138 L196 236 Z\"/>\n        <circle cx=\"235\" cy=\"114\" r=\"15\"/><path d=\"M211 236 L216 140 Q235 131 254 140 L259 236 Z\"/>\n        <circle cx=\"305\" cy=\"112\" r=\"16\"/><path d=\"M279 236 L284 138 Q305 128 326 138 L331 236 Z\"/>\n      </g>\n      <!-- Republic collar details -->\n      <path d=\"M162 135 L170 148 L178 135 M228 138 L235 149 L242 138 M297 135 L305 148 L313 135\" stroke=\"#0B203B\" stroke-width=\"1.5\" fill=\"none\"/>\n      <!-- 7th Pale Hand on shoulder (Anomaly 1) -->\n      <g transform=\"translate(248,134)\">\n        <path d=\"M0 10 C4 -6,10 -8,12 4 C14 -6,19 -5,19 6 C22 -2,26 0,24 10 C22 18,6 20,0 10 Z\" fill=\"#F6EFE2\" stroke=\"#071526\" stroke-width=\"1.2\"/>\n      </g>\n      <!-- Seated 3 -->\n      <g fill=\"#88B9E6\" stroke=\"#0B203B\" stroke-width=\"1.5\">\n        <circle cx=\"184\" cy=\"192\" r=\"13\"/><rect x=\"165\" y=\"208\" width=\"38\" height=\"66\" rx=\"8\"/>\n        <circle cx=\"237\" cy=\"200\" r=\"11\"/><rect x=\"221\" y=\"214\" width=\"32\" height=\"58\" rx=\"7\"/>\n        <circle cx=\"292\" cy=\"192\" r=\"13\"/><rect x=\"273\" y=\"208\" width=\"38\" height=\"66\" rx=\"8\"/>\n      </g>\n      <!-- Inverted Watermark (Anomaly 3) -->\n      <g transform=\"translate(264,284)\">\n        <rect x=\"0\" y=\"0\" width=\"120\" height=\"35\" fill=\"rgba(7,21,38,0.75)\" stroke=\"#A9CBE8\" stroke-dasharray=\"3 2\"/>\n        <text x=\"10\" y=\"22\" fill=\"#E8DCC4\" font-size=\"13\" font-family=\"serif\">民国廿陆·冬</text>\n        <text x=\"102\" y=\"22\" fill=\"#E8DCC4\" font-size=\"15\" font-family=\"serif\" transform=\"rotate(180 100 17)\">七</text>\n      </g>\n      <rect width=\"400\" height=\"350\" fill=\"url(#vignette)\"/>\n      <rect x=\"6\" y=\"6\" width=\"388\" height=\"338\" fill=\"none\" stroke=\"#E8DCC4\" stroke-width=\"1\" opacity=\"0.3\"/>\n    </svg>"}, {"id": 2, "code": "档案 02", "year": "1939年雨夜", "title": "第 2 关 · 末班有轨电车", "hook": "车厢里坐满穿雨衣的乘客，玻璃倒影中却空无一人", "rules": ["守则一：雨夜乘车地面必有湿脚印，脚下全干的乘客必须标记。", "守则二：末班电车终点站牌只显示「老北站」，其余站名均属异常。", "守则三：车窗玻璃倒影中的人数须与车厢实景一致。"], "secret": "【朱砂阴瞳 · 隐藏红字】起雾的车窗浮现一排反向红字：「别下车，老北站早就拆了，下车的人都留在了底片里。」", "choiceDesc": "《申江晚报》编辑催着赶印明晨头版，要求你立刻在照片背面签发鉴定结果。", "choiceA": "A. 签发「新闻照片真实」交回旧报馆", "choiceB": "B. 盖上「作废封存」朱砂印私自扣留（真相进度 +1）", "outcomeA": "次日早报刊登了这张照片。城西整整一周再没人敢搭午夜十二点的电车。", "outcomeB": "你扣留了底片，在旧剪报夹层里发现了一张写着「七号暗房」的半截电车票根。", "anomalies": [{"id": "c2_window", "x": 62, "y": 27, "ruleIdx": 2, "name": "空荡车窗倒影", "desc": "车厢内坐着多名乘客，雨夜车窗倒影中却空无一人（违反守则三）！"}, {"id": "c2_dry", "x": 76, "y": 76, "ruleIdx": 0, "name": "完全干燥的地面", "desc": "右侧长衫男子脚下与伞尖滴水未落，地面干燥如初（违反守则一）！"}, {"id": "c2_sign", "x": 22, "y": 17, "ruleIdx": 1, "name": "被篡改的终点牌", "desc": "车头站牌模糊处写的竟是「七号暗房」，而非「老北站」（违反守则二）！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"url(#cyBg)\"/>\n      <rect x=\"18\" y=\"18\" width=\"364\" height=\"314\" fill=\"#0D2B4E\" stroke=\"#7FB1E0\" stroke-width=\"1.5\"/>\n      <!-- Hanging straps -->\n      <line x1=\"80\" y1=\"18\" x2=\"80\" y2=\"55\" stroke=\"#A9CBE8\" stroke-width=\"1.2\" opacity=\"0.5\"/>\n      <line x1=\"330\" y1=\"18\" x2=\"330\" y2=\"55\" stroke=\"#A9CBE8\" stroke-width=\"1.2\" opacity=\"0.5\"/>\n      <!-- Destination Sign (Anomaly 3) -->\n      <rect x=\"34\" y=\"34\" width=\"108\" height=\"46\" fill=\"#071526\" stroke=\"#E8DCC4\" stroke-width=\"1.8\"/>\n      <text x=\"88\" y=\"51\" fill=\"#A9CBE8\" font-size=\"9\" text-anchor=\"middle\">终点站牌</text>\n      <text x=\"88\" y=\"70\" fill=\"#E8DCC4\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">七号暗房</text>\n      <!-- Rainy Window (Anomaly 1) -->\n      <rect x=\"156\" y=\"34\" width=\"210\" height=\"106\" fill=\"#051223\" stroke=\"#A9CBE8\" stroke-width=\"2\"/>\n      <g stroke=\"#3B7BBF\" stroke-width=\"1.2\" opacity=\"0.6\">\n        <line x1=\"176\" y1=\"44\" x2=\"164\" y2=\"104\"/><line x1=\"215\" y1=\"40\" x2=\"203\" y2=\"122\"/>\n        <line x1=\"275\" y1=\"46\" x2=\"262\" y2=\"112\"/><line x1=\"326\" y1=\"42\" x2=\"314\" y2=\"118\"/>\n      </g>\n      <text x=\"261\" y=\"92\" fill=\"#69A2D8\" font-size=\"11.5\" text-anchor=\"middle\">窗面倒影：空无一人</text>\n      <rect x=\"18\" y=\"232\" width=\"364\" height=\"100\" fill=\"#09203C\"/>\n      <!-- Passengers -->\n      <g fill=\"#BBD8F2\" opacity=\"0.9\">\n        <circle cx=\"95\" cy=\"172\" r=\"14\"/><path d=\"M72 252 L78 190 Q95 182 112 190 L118 252 Z\"/>\n        <circle cx=\"195\" cy=\"170\" r=\"14\"/><path d=\"M172 252 L178 188 Q195 180 212 188 L218 252 Z\"/>\n        <rect x=\"284\" y=\"146\" width=\"36\" height=\"6\" rx=\"2\"/><rect x=\"291\" y=\"135\" width=\"22\" height=\"12\"/>\n        <circle cx=\"302\" cy=\"164\" r=\"13\"/><path d=\"M278 252 L284 182 Q302 174 320 182 L326 252 Z\"/>\n        <line x1=\"334\" y1=\"196\" x2=\"334\" y2=\"255\" stroke=\"#E8DCC4\" stroke-width=\"2.5\"/>\n      </g>\n      <ellipse cx=\"95\" cy=\"272\" rx=\"34\" ry=\"9\" fill=\"#3B7BBF\" opacity=\"0.65\"/>\n      <ellipse cx=\"195\" cy=\"272\" rx=\"34\" ry=\"9\" fill=\"#3B7BBF\" opacity=\"0.65\"/>\n      <text x=\"145\" y=\"304\" fill=\"#7FB1E0\" font-size=\"10\" text-anchor=\"middle\">湿泥脚印与水渍</text>\n      <!-- Dry floor (Anomaly 2) -->\n      <rect x=\"266\" y=\"254\" width=\"86\" height=\"36\" fill=\"none\" stroke=\"#E8DCC4\" stroke-dasharray=\"3 3\" opacity=\"0.78\"/>\n      <text x=\"309\" y=\"276\" fill=\"#E8DCC4\" font-size=\"11\" text-anchor=\"middle\">地面全干无痕</text>\n      <rect width=\"400\" height=\"350\" fill=\"url(#vignette)\"/>\n    </svg>"}, {"id": 3, "code": "档案 03", "year": "1941年中秋", "title": "第 3 关 · 戏院空座票根", "hook": "二楼七排七座从未售出，午夜却总传来掌声", "rules": ["守则一：二楼「七排七座」为永久空座，不得出现任何随身物件或人影。", "守则二：台下观众应面向戏台，背对戏台直视镜头者立即标记。", "守则三：旧戏单唱词旁不得出现朱砂批点暗语。"], "secret": "【朱砂阴瞳 · 隐藏红字】戏单背面显影出班主遗言：「民国三十年中秋，七号暗房掌柜买断了七排七座，说要替一个看不见的人听完这出戏。」", "choiceDesc": "永安戏院班主战战兢兢递来那张未撕副券的七排七座票根，问你该如何处置。", "choiceA": "A. 当场撕毁七排七座票根", "choiceB": "B. 将票根夹进《值夜守则》保存（真相进度 +1）", "outcomeA": "票根撕碎的瞬间，暗房座钟清脆地响了一下，指针停在了凌晨 2:47。", "outcomeB": "票根夹入守则时，与第一夜的封存编号严丝合缝——你发现这三宗案子全指向同一个人。", "anomalies": [{"id": "c3_fan", "x": 76, "y": 24, "ruleIdx": 0, "name": "七排七座的白折扇", "desc": "永久空置的二楼七排七座扶手上，竟悬着一把半开的白纸折扇（违反守则一）！"}, {"id": "c3_head", "x": 46, "y": 64, "ruleIdx": 1, "name": "180度回头的观众", "desc": "前排观众身体朝向戏台，头颈却诡异扭转直勾勾盯着相机镜头（违反守则二）！"}, {"id": "c3_playbill", "x": 20, "y": 80, "ruleIdx": 2, "name": "戏单藏头红字", "desc": "角落泛黄戏单的唱词旁有朱砂点顿，连读竟是「他在看你」（违反守则三）！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"url(#cyBg)\"/>\n      <path d=\"M12 16 Q92 38 164 16 L154 165 L12 165 Z\" fill=\"#123661\" stroke=\"#7FB1E0\"/>\n      <text x=\"84\" y=\"96\" fill=\"#A9CBE8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"serif\">永安大戏台</text>\n      <!-- Balcony Box 7-7 (Anomaly 1) -->\n      <rect x=\"240\" y=\"28\" width=\"136\" height=\"108\" fill=\"#0A203C\" stroke=\"#E8DCC4\" stroke-width=\"1.8\"/>\n      <text x=\"308\" y=\"48\" fill=\"#E8DCC4\" font-size=\"11\" text-anchor=\"middle\" font-family=\"serif\">二楼 · 七排七座（空）</text>\n      <path d=\"M308 114 L274 74 A48 48 0 0 1 342 74 Z\" fill=\"#F6EFE2\" stroke=\"#071526\" stroke-width=\"1.5\"/>\n      <line x1=\"308\" y1=\"114\" x2=\"294\" y2=\"68\" stroke=\"#163B66\" stroke-width=\"1\"/>\n      <line x1=\"308\" y1=\"114\" x2=\"308\" y2=\"64\" stroke=\"#163B66\" stroke-width=\"1\"/>\n      <line x1=\"308\" y1=\"114\" x2=\"322\" y2=\"68\" stroke=\"#163B66\" stroke-width=\"1\"/>\n      <!-- Audience -->\n      <g fill=\"#1B497A\" stroke=\"#7FB1E0\" stroke-width=\"1\">\n        <circle cx=\"110\" cy=\"218\" r=\"15\"/><path d=\"M88 278 Q110 238 132 278 Z\"/>\n        <circle cx=\"260\" cy=\"218\" r=\"15\"/><path d=\"M238 278 Q260 238 282 278 Z\"/>\n        <circle cx=\"330\" cy=\"218\" r=\"15\"/><path d=\"M308 278 Q330 238 352 278 Z\"/>\n      </g>\n      <!-- Turned head (Anomaly 2) -->\n      <g>\n        <path d=\"M162 282 Q185 236 208 282 Z\" fill=\"#2A629E\" stroke=\"#E8DCC4\"/>\n        <circle cx=\"185\" cy=\"216\" r=\"17\" fill=\"#E8DCC4\" stroke=\"#071526\" stroke-width=\"1.5\"/>\n        <circle cx=\"179\" cy=\"214\" r=\"2.6\" fill=\"#071526\"/><circle cx=\"191\" cy=\"214\" r=\"2.6\" fill=\"#071526\"/>\n        <line x1=\"179\" y1=\"224\" x2=\"191\" y2=\"224\" stroke=\"#071526\" stroke-width=\"1.5\"/>\n      </g>\n      <!-- Playbill (Anomaly 3) -->\n      <g transform=\"translate(20,236) rotate(-4)\">\n        <rect x=\"0\" y=\"0\" width=\"122\" height=\"88\" fill=\"#E8DCC4\" stroke=\"#8B7755\" stroke-width=\"1.5\"/>\n        <text x=\"61\" y=\"18\" fill=\"#1C1917\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">《牡丹亭》戏单</text>\n        <text x=\"12\" y=\"38\" fill=\"#1C1917\" font-size=\"11\" font-family=\"serif\"><tspan fill=\"#C92A2A\" font-weight=\"bold\">他</tspan>年旧梦难寻</text>\n        <text x=\"12\" y=\"55\" fill=\"#1C1917\" font-size=\"11\" font-family=\"serif\"><tspan fill=\"#C92A2A\" font-weight=\"bold\">在</tspan>座何人鼓掌</text>\n        <text x=\"12\" y=\"72\" fill=\"#1C1917\" font-size=\"11\" font-family=\"serif\"><tspan fill=\"#C92A2A\" font-weight=\"bold\">看</tspan>客莫问<tspan fill=\"#C92A2A\" font-weight=\"bold\">你</tspan>我</text>\n      </g>\n      <rect width=\"400\" height=\"350\" fill=\"url(#vignette)\"/>\n    </svg>"}, {"id": 4, "code": "档案 04", "year": "1943年冬至", "title": "第 4 关 · 钟表行停摆时刻", "hook": "满墙三十六座挂钟，全部死死停在凌晨 2:47", "rules": ["守则一：钟表行营业照中，壁钟指针不得全部停在同一时刻。", "守则二：橱窗陈列人偶仅限 2 尊，多出者非店内藏品。", "守则三：修理收据签收人必须为人名，不得出现异常日期。"], "secret": "【朱砂阴瞳 · 隐藏红字】收据压痕显影：「凌晨 2:47 是 1937 年暗房大火熄灭的时刻，谁把钟拨回 2:47，火就会再烧一次。」", "choiceDesc": "警署卷宗要求你决定是否把角落那座指向 2:46 的落地钟修回 2:47。", "choiceA": "A. 将落地钟指针修回 2:47（顺从时间停摆）", "choiceB": "B. 保留 2:46 的微小错位并封存卷宗（真相进度 +1）", "outcomeA": "画笔落下那一秒，暗房墙上的旧挂钟咔哒一声彻底停在了 2:47。", "outcomeB": "你保住了那一分钟的缝隙。收据背面隐约浮出一枚数字印记：07。", "anomalies": [{"id": "c4_clock", "x": 32, "y": 28, "ruleIdx": 0, "name": "齐停在 2:47 的钟墙", "desc": "满墙挂钟齐刷刷停在 2:47，唯有角落一座倒走至 2:46（违反守则一）！"}, {"id": "c4_doll", "x": 78, "y": 46, "ruleIdx": 1, "name": "第三尊流泪人偶", "desc": "橱窗里多出第 3 尊戴圆框眼镜的人偶，瞳孔竟有反光泪痕（违反守则二）！"}, {"id": "c4_receipt", "x": 28, "y": 78, "ruleIdx": 2, "name": "诡异签收人收据", "desc": "泛黄修理收据的签收栏写的不是人名，而是「今夜·七号房」（违反守则三）！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"url(#cyBg)\"/>\n      <!-- Wall of Clocks (Anomaly 1) -->\n      <g stroke=\"#BBD8F2\" stroke-width=\"2\" fill=\"#081C36\">\n        <circle cx=\"72\" cy=\"86\" r=\"32\"/><circle cx=\"152\" cy=\"86\" r=\"32\"/><circle cx=\"222\" cy=\"86\" r=\"26\"/>\n      </g>\n      <g stroke=\"#E8DCC4\" stroke-width=\"2.2\" stroke-linecap=\"round\">\n        <!-- 2:47 hands -->\n        <line x1=\"72\" y1=\"86\" x2=\"88\" y2=\"78\"/><line x1=\"72\" y1=\"86\" x2=\"54\" y2=\"70\"/>\n        <line x1=\"152\" y1=\"86\" x2=\"168\" y2=\"78\"/><line x1=\"152\" y1=\"86\" x2=\"134\" y2=\"70\"/>\n        <line x1=\"222\" y1=\"86\" x2=\"236\" y2=\"80\"/><line x1=\"222\" y1=\"86\" x2=\"208\" y2=\"72\"/>\n      </g>\n      <text x=\"148\" y=\"136\" fill=\"#E8DCC4\" font-size=\"11.5\" text-anchor=\"middle\" font-family=\"serif\">全店钟表停摆：02:47</text>\n      <!-- Showcase with 3 dolls (Anomaly 2) -->\n      <rect x=\"262\" y=\"42\" width=\"118\" height=\"196\" fill=\"#0B2240\" stroke=\"#A9CBE8\" stroke-width=\"2\"/>\n      <text x=\"321\" y=\"60\" fill=\"#A9CBE8\" font-size=\"10\" text-anchor=\"middle\">橱窗陈列（限2尊）</text>\n      <g fill=\"#8BBBE6\">\n        <circle cx=\"288\" cy=\"126\" r=\"10\"/><rect x=\"278\" y=\"140\" width=\"20\" height=\"58\" rx=\"5\"/>\n        <circle cx=\"321\" cy=\"126\" r=\"10\"/><rect x=\"311\" y=\"140\" width=\"20\" height=\"58\" rx=\"5\"/>\n      </g>\n      <!-- 3rd Eerie Doll -->\n      <g>\n        <circle cx=\"354\" cy=\"126\" r=\"11\" fill=\"#E8DCC4\"/><rect x=\"344\" y=\"140\" width=\"20\" height=\"58\" rx=\"5\" fill=\"#C2DDF5\"/>\n        <circle cx=\"350\" cy=\"125\" r=\"3\" fill=\"none\" stroke=\"#071526\" stroke-width=\"1.2\"/>\n        <circle cx=\"358\" cy=\"125\" r=\"3\" fill=\"none\" stroke=\"#071526\" stroke-width=\"1.2\"/>\n        <line x1=\"350\" y1=\"129\" x2=\"350\" y2=\"135\" stroke=\"#3B7BBF\" stroke-width=\"1.5\"/>\n      </g>\n      <!-- Old Receipt (Anomaly 3) -->\n      <g transform=\"translate(26,220) rotate(2)\">\n        <rect x=\"0\" y=\"0\" width=\"188\" height=\"96\" fill=\"#E8DCC4\" stroke=\"#8B7755\" stroke-width=\"1.6\"/>\n        <text x=\"94\" y=\"22\" fill=\"#0B203B\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">瑞昌钟表行 · 修理存根</text>\n        <line x1=\"12\" y1=\"30\" x2=\"176\" y2=\"30\" stroke=\"#8B7755\" stroke-dasharray=\"3 2\"/>\n        <text x=\"14\" y=\"50\" fill=\"#1C1917\" font-size=\"11\">停摆时刻：凌晨 02:47</text>\n        <text x=\"14\" y=\"72\" fill=\"#C92A2A\" font-size=\"11.5\" font-weight=\"bold\">签收人：今夜 · 七号暗房</text>\n      </g>\n      <rect width=\"400\" height=\"350\" fill=\"url(#vignette)\"/>\n    </svg>"}, {"id": 5, "code": "档案 05", "year": "1945年梅雨", "title": "第 5 关 · 旧报馆活字错排", "hook": "头版寻人启事里贴的照片，竟然是昨夜的你自己", "rules": ["守则一：头版不得出现未署名的「寻人启事」。", "守则二：活字印刷样稿中，所有汉字须正向排列，不得出现反排铅字。", "守则三：编辑红笔校对符号不得涂改正文核心伤亡数字。"], "secret": "【朱砂阴瞳 · 隐藏红字】被涂黑的记者署名显现：「林默——你的上一任值夜人。他不是失踪，他是发现了自己的寻人启事。」", "choiceDesc": "报馆总编要求立刻销毁这份错版样报，重新制版。", "choiceA": "A. 按报馆要求校对删去反字与寻人启事", "choiceB": "B. 抄录反字暗语并私存错版样报（真相进度 +1）", "outcomeA": "错版烧成灰烬后，你在灰里捡起一枚没有融化的铜活字——「七」。", "outcomeB": "你把错版样报压在守则下，第一次知道了前任值夜人「林默」的名字。", "anomalies": [{"id": "c5_missing", "x": 28, "y": 46, "ruleIdx": 0, "name": "无署名寻人启事", "desc": "左侧头版夹着一则无署名寻人启事，模糊头像轮廓竟与你本人一致（违反守则一）！"}, {"id": "c5_mirror_type", "x": 72, "y": 32, "ruleIdx": 1, "name": "反排铅字暗语", "desc": "右栏六个铅字被故意镜像反排，倒着念竟是「快离七号房」（违反守则二）！"}, {"id": "c5_red_edit", "x": 70, "y": 76, "ruleIdx": 2, "name": "正文红笔篡改", "desc": "火灾旧闻正文里，有人用粗红笔把「幸存者一人」狠狠改成「零人」（违反守则三）！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"#0B203B\"/>\n      <!-- Full Newspaper Broadsheet -->\n      <rect x=\"20\" y=\"18\" width=\"360\" height=\"314\" fill=\"#E8DCC4\" stroke=\"#8B7755\" stroke-width=\"2\"/>\n      <rect x=\"30\" y=\"28\" width=\"340\" height=\"36\" fill=\"#0B203B\"/>\n      <text x=\"200\" y=\"52\" fill=\"#E8DCC4\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">申 江 晚 报 · 停刊样稿</text>\n      <!-- Left: Missing Person (Anomaly 1) -->\n      <rect x=\"32\" y=\"76\" width=\"142\" height=\"238\" fill=\"#F4EFE6\" stroke=\"#1C1917\" stroke-width=\"1.2\"/>\n      <text x=\"103\" y=\"96\" fill=\"#1C1917\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">【 寻 人 启 事 】</text>\n      <rect x=\"56\" y=\"108\" width=\"94\" height=\"106\" fill=\"#12345C\" stroke=\"#0B203B\" stroke-width=\"1.5\"/>\n      <circle cx=\"103\" cy=\"148\" r=\"18\" fill=\"#BBD8F2\"/><path d=\"M74 214 Q103 172 132 214 Z\" fill=\"#BBD8F2\"/>\n      <text x=\"103\" y=\"236\" fill=\"#1C1917\" font-size=\"10.5\" text-anchor=\"middle\">特征：七号暗房夜班修复师</text>\n      <text x=\"103\" y=\"258\" fill=\"#C92A2A\" font-size=\"10.5\" text-anchor=\"middle\" font-weight=\"bold\">署名：（空白）</text>\n      <!-- Right Top: Reversed Lead Type (Anomaly 2) -->\n      <rect x=\"188\" y=\"76\" width=\"180\" height=\"112\" fill=\"#F4EFE6\" stroke=\"#1C1917\" stroke-width=\"1.2\"/>\n      <text x=\"278\" y=\"96\" fill=\"#0B203B\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">社会版活字校样</text>\n      <g transform=\"translate(352,138) scale(-1,1)\">\n        <text x=\"0\" y=\"0\" fill=\"#1C1917\" font-size=\"20\" font-weight=\"bold\" font-family=\"serif\">快离七号房</text>\n      </g>\n      <text x=\"278\" y=\"170\" fill=\"#57534E\" font-size=\"9.5\" text-anchor=\"middle\">（铅字镜像反排）</text>\n      <!-- Right Bottom: Red Pen Edit (Anomaly 3) -->\n      <rect x=\"188\" y=\"200\" width=\"180\" height=\"114\" fill=\"#F4EFE6\" stroke=\"#1C1917\" stroke-width=\"1.2\"/>\n      <text x=\"278\" y=\"220\" fill=\"#0B203B\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">民国廿六年暗房火灾旧闻</text>\n      <text x=\"200\" y=\"250\" fill=\"#1C1917\" font-size=\"11.5\">据查当夜火场幸存者</text>\n      <text x=\"200\" y=\"274\" fill=\"#1C1917\" font-size=\"12\" text-decoration=\"line-through\">共计一人</text>\n      <text x=\"266\" y=\"276\" fill=\"#C92A2A\" font-size=\"16\" font-weight=\"bold\" font-family=\"serif\">改：零人！</text>\n      <line x1=\"198\" y1=\"270\" x2=\"256\" y2=\"270\" stroke=\"#C92A2A\" stroke-width=\"2.5\"/>\n    </svg>"}, {"id": 6, "code": "档案 06", "year": "1947年寒露", "title": "第 6 关 · 码头雾中货单", "hook": "一艘三年前沉没的客轮，在大雾夜准时靠岸卸货", "rules": ["守则一：货单实载木箱为 12 口横箱，不得多出竖立窄箱。", "守则二：灯塔光束只应向外放射，不得向内倒灌。", "守则三：押运员姓名不得与 1944 年沉船名单重合。"], "secret": "【朱砂阴瞳 · 隐藏红字】第十三口木箱缝隙透出红字：「箱里装的不是货，是七号暗房当年遗落的三十六卷未洗底片。」", "choiceDesc": "海关稽查员问你这张大雾码头底片能否盖章放行。", "choiceA": "A. 核销货单放行", "choiceB": "B. 扣留第十三口木箱底片（真相进度 +1）", "outcomeA": "雾散之后，十六铺码头空无一船，只剩地上十三道湿漉漉的拖痕。", "outcomeB": "你扣下底片，顺着箱号查到了仁济诊所的旧转移单。", "anomalies": [{"id": "c6_crate", "x": 78, "y": 54, "ruleIdx": 0, "name": "第十三口竖立木箱", "desc": "甲板上整齐码着横置货箱，雾影边缘却竖着第 13 口形似衣柜的窄长木箱（违反守则一）！"}, {"id": "c6_light", "x": 22, "y": 24, "ruleIdx": 1, "name": "倒灌的灯塔白光", "desc": "远景灯塔的光柱呈锥形倒吸进塔窗内部（违反守则二）！"}, {"id": "c6_manifest", "x": 30, "y": 82, "ruleIdx": 2, "name": "沉船名单重合", "desc": "货单押运员「陈九」赫然在 1944 年海难罹难名单首行（违反守则三）！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"url(#cyBg)\"/>\n      <!-- Misty sea -->\n      <rect x=\"0\" y=\"210\" width=\"400\" height=\"140\" fill=\"#071930\"/>\n      <!-- Lighthouse with inverted beam (Anomaly 2) -->\n      <rect x=\"44\" y=\"64\" width=\"26\" height=\"146\" fill=\"#BBD8F2\" stroke=\"#071526\"/>\n      <polygon points=\"40,64 74,64 57,42\" fill=\"#E8DCC4\"/>\n      <polygon points=\"74,56 178,30 178,92\" fill=\"#E8DCC4\" opacity=\"0.24\"/>\n      <path d=\"M168 58 L84 58 M98 50 L82 58 L98 66\" stroke=\"#E8DCC4\" stroke-width=\"2\" fill=\"none\"/>\n      <text x=\"128\" y=\"106\" fill=\"#E8DCC4\" font-size=\"10\" text-anchor=\"middle\">光束向塔内倒吸</text>\n      <!-- Ghost Ship Hull -->\n      <path d=\"M148 210 L170 250 L374 250 L390 210 Z\" fill=\"#133863\" stroke=\"#85B8E6\" stroke-width=\"1.5\"/>\n      <text x=\"274\" y=\"236\" fill=\"#A9CBE8\" font-size=\"12\" text-anchor=\"middle\" font-family=\"serif\">七 号 轮（1944沉没）</text>\n      <!-- Horizontal crates -->\n      <g fill=\"#2C6299\" stroke=\"#BBD8F2\" stroke-width=\"1.2\">\n        <rect x=\"180\" y=\"182\" width=\"46\" height=\"28\"/><rect x=\"230\" y=\"182\" width=\"46\" height=\"28\"/>\n        <rect x=\"195\" y=\"154\" width=\"46\" height=\"28\"/><rect x=\"245\" y=\"154\" width=\"46\" height=\"28\"/>\n      </g>\n      <!-- 13th Vertical Crate (Anomaly 1) -->\n      <rect x=\"304\" y=\"118\" width=\"38\" height=\"92\" fill=\"#E8DCC4\" stroke=\"#071526\" stroke-width=\"2\"/>\n      <text x=\"323\" y=\"168\" fill=\"#0B203B\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">第13箱</text>\n      <!-- Manifest Scrap (Anomaly 3) -->\n      <g transform=\"translate(20,248)\">\n        <rect x=\"0\" y=\"0\" width=\"206\" height=\"78\" fill=\"#E8DCC4\" stroke=\"#8B7755\" stroke-width=\"1.5\"/>\n        <text x=\"103\" y=\"20\" fill=\"#0B203B\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">十六铺码头货单 · 比对剪报</text>\n        <text x=\"12\" y=\"42\" fill=\"#1C1917\" font-size=\"10.5\">押运员：陈九（签字）</text>\n        <text x=\"12\" y=\"62\" fill=\"#C92A2A\" font-size=\"10.5\" font-weight=\"bold\">⚠ 与1944海难名单首行重合</text>\n      </g>\n      <rect width=\"400\" height=\"350\" fill=\"url(#vignette)\"/>\n    </svg>"}, {"id": 7, "code": "档案 07", "year": "1949年除夕", "title": "第 7 关 · 诊所病历编号", "hook": "仁济诊所只有六间病房，体温单上却天天记录着七号床", "rules": ["守则一：本院仅设 1–6 号病房，出现「7 号房」必属异常篡改。", "守则二：正常患者体温曲线应有起伏，连续七日笔直横线须立即标记。", "守则三：蓝晒 X 光胸片中不得出现相机与铜钥匙叠影。"], "secret": "【朱砂阴瞳 · 隐藏红字】病历末页浮现诊断：「患者记忆被显影液反复洗脱——每逢除夕，他都会忘记自己为什么走进七号暗房。」", "choiceDesc": "拆迁队准备烧掉这叠旧病历，问你是否要归入废档。", "choiceA": "A. 归入废档销毁", "choiceB": "B. 保留病历并与第 1 关全家福交叉建档（真相进度 +1）", "outcomeA": "病历烧尽时，诊所走廊里回荡起除夕夜的爆竹声与快门咔嚓声。", "outcomeB": "你发现主治医师私章竟姓「周」——与第 1 关全家福男主人同姓。", "anomalies": [{"id": "c7_room", "x": 26, "y": 24, "ruleIdx": 0, "name": "被刮改的 7 号病房", "desc": "病历表头「1 号」下方透出刀片刮擦痕，原字分明是「7 号房」（违反守则一）！"}, {"id": "c7_temp", "x": 28, "y": 68, "ruleIdx": 1, "name": "35.0℃ 笔直死线", "desc": "连续七天体温连成 35.0℃ 死寂直线，备注却写着「患者夜间在走廊散步」（违反守则二）！"}, {"id": "c7_xray", "x": 76, "y": 54, "ruleIdx": 2, "name": "胸片里的双反相机", "desc": "蓝晒 X 光片胸腔正中，清晰叠印出一台老式双反相机与七号铜钥匙（违反守则三）！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"url(#cyBg)\"/>\n      <!-- Left: Medical Chart -->\n      <rect x=\"18\" y=\"24\" width=\"186\" height=\"302\" fill=\"#E8DCC4\" stroke=\"#8B7755\" stroke-width=\"1.8\"/>\n      <text x=\"111\" y=\"48\" fill=\"#0B203B\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">仁济诊所 · 住院病历</text>\n      <!-- Room 7 scratch (Anomaly 1) -->\n      <rect x=\"30\" y=\"60\" width=\"162\" height=\"44\" fill=\"#F6EFE2\" stroke=\"#1C1917\"/>\n      <text x=\"40\" y=\"80\" fill=\"#1C1917\" font-size=\"11\">病房编号：1 号</text>\n      <text x=\"114\" y=\"82\" fill=\"#C92A2A\" font-size=\"14\" font-weight=\"bold\" opacity=\"0.85\">（原:7号）</text>\n      <text x=\"40\" y=\"96\" fill=\"#57534E\" font-size=\"9.5\">本院仅设 1–6 号病房</text>\n      <!-- Flatline Temp Chart (Anomaly 2) -->\n      <rect x=\"30\" y=\"132\" width=\"162\" height=\"148\" fill=\"#F6EFE2\" stroke=\"#1C1917\"/>\n      <text x=\"111\" y=\"150\" fill=\"#0B203B\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\">除夕前七日体温曲线</text>\n      <g stroke=\"#D2BF9C\" stroke-width=\"1\">\n        <line x1=\"40\" y1=\"175\" x2=\"182\" y2=\"175\"/><line x1=\"40\" y1=\"205\" x2=\"182\" y2=\"205\"/><line x1=\"40\" y1=\"235\" x2=\"182\" y2=\"235\"/>\n      </g>\n      <line x1=\"42\" y1=\"235\" x2=\"180\" y2=\"235\" stroke=\"#C92A2A\" stroke-width=\"3\"/>\n      <text x=\"111\" y=\"254\" fill=\"#C92A2A\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\">连续七日 35.0℃ 直线</text>\n      <text x=\"111\" y=\"270\" fill=\"#1C1917\" font-size=\"9.5\" text-anchor=\"middle\">备注：夜间走廊散步</text>\n      <!-- Right: Cyanotype X-Ray Film (Anomaly 3) -->\n      <rect x=\"218\" y=\"34\" width=\"164\" height=\"282\" fill=\"#051427\" stroke=\"#A9CBE8\" stroke-width=\"2.5\"/>\n      <text x=\"300\" y=\"56\" fill=\"#A9CBE8\" font-size=\"10.5\" text-anchor=\"middle\">蓝晒胸片 · NO.07</text>\n      <!-- Ribs silhouette -->\n      <g stroke=\"#5A92C9\" stroke-width=\"4\" fill=\"none\" opacity=\"0.55\">\n        <path d=\"M254 106 Q300 92 346 106\"/><path d=\"M248 130 Q300 116 352 130\"/>\n        <path d=\"M248 156 Q300 142 352 156\"/><path d=\"M254 182 Q300 170 346 182\"/>\n        <path d=\"M262 208 Q300 198 338 208\"/>\n      </g>\n      <!-- Double-exposed Twin-lens Camera & Key inside chest -->\n      <rect x=\"278\" y=\"138\" width=\"44\" height=\"58\" rx=\"4\" fill=\"#E8DCC4\" opacity=\"0.88\" stroke=\"#071526\" stroke-width=\"1.5\"/>\n      <circle cx=\"300\" cy=\"156\" r=\"10\" fill=\"#0B203B\"/><circle cx=\"300\" cy=\"180\" r=\"10\" fill=\"#0B203B\"/>\n      <text x=\"300\" y=\"236\" fill=\"#E8DCC4\" font-size=\"10\" text-anchor=\"middle\">叠影：双反相机 + 07钥匙</text>\n      <rect width=\"400\" height=\"350\" fill=\"url(#vignette)\"/>\n    </svg>"}, {"id": 8, "code": "档案 08", "year": "1951年惊蛰", "title": "第 8 关 · 邮局死信箱", "hook": "一封贴着倒邮票的挂号信，寄件人和收件人都是你", "rules": ["守则一：邮票必须正向粘贴，倒贴邮票视为「拒收暗号」必须标记。", "守则二：钢印邮戳日期必须真实存在，不得出现平年闰日错印。", "守则三：朱砂火漆封口不得出现二次熔封或隐藏压字。"], "secret": "【朱砂阴瞳 · 隐藏红字】信纸空白处显影出你自己的笔迹：「当你读到这行字，说明你已第三次应聘七号暗房。千万别信守则第七条。」", "choiceDesc": "死信科要求你决定退回这封怪信，还是亲手拆开火漆。", "choiceA": "A. 遵照守则退回死信箱", "choiceB": "B. 拆开火漆读完信中内容（真相进度 +1）", "outcomeA": "信刚塞回信筒，门缝底下又原封不动滑了回来，火漆还是温热的。", "outcomeB": "信里只有一张发黄的暗房平面图，红圈标着最深处的铁皮底片柜。", "anomalies": [{"id": "c8_stamp", "x": 78, "y": 24, "ruleIdx": 0, "name": "倒贴的蓝晒邮票", "desc": "信封右上角邮票上下颠倒，票面图案正是七号暗房外立面（违反守则一）！"}, {"id": "c8_postmark", "x": 36, "y": 32, "ruleIdx": 1, "name": "不存在的 2 月 29 日", "desc": "1951 年是平年并无 2 月 29 日，邮戳日期根本不存在（违反守则二）！"}, {"id": "c8_wax", "x": 52, "y": 72, "ruleIdx": 2, "name": "二次熔封的火漆", "desc": "朱砂火漆印边缘有叠压指纹，内层赫然压着「别开门」三字（违反守则三）！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"url(#cyBg)\"/>\n      <!-- Vintage Envelope -->\n      <rect x=\"28\" y=\"42\" width=\"344\" height=\"266\" fill=\"#E8DCC4\" stroke=\"#8B7755\" stroke-width=\"2\"/>\n      <polygon points=\"28,42 200,175 372,42\" fill=\"#DFD0B2\" stroke=\"#8B7755\" stroke-width=\"1.2\"/>\n      <!-- Impossible Postmark (Anomaly 2) -->\n      <g transform=\"translate(142,108)\">\n        <circle cx=\"0\" cy=\"0\" r=\"42\" fill=\"none\" stroke=\"#0B203B\" stroke-width=\"2\" stroke-dasharray=\"4 2\"/>\n        <text x=\"0\" y=\"-12\" fill=\"#0B203B\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\">死信科邮戳</text>\n        <text x=\"0\" y=\"6\" fill=\"#C92A2A\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\">1951.02.29</text>\n        <text x=\"0\" y=\"22\" fill=\"#0B203B\" font-size=\"9\" text-anchor=\"middle\">（平年无此日）</text>\n      </g>\n      <!-- Inverted Stamp (Anomaly 1) -->\n      <g transform=\"translate(278,56)\">\n        <rect x=\"0\" y=\"0\" width=\"76\" height=\"90\" fill=\"#123661\" stroke=\"#0B203B\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n        <g transform=\"rotate(180 38 45)\">\n          <rect x=\"16\" y=\"22\" width=\"44\" height=\"44\" fill=\"#3B7BBF\" stroke=\"#E8DCC4\"/>\n          <text x=\"38\" y=\"48\" fill=\"#E8DCC4\" font-size=\"11\" text-anchor=\"middle\" font-family=\"serif\">七号暗房</text>\n          <text x=\"38\" y=\"16\" fill=\"#E8DCC4\" font-size=\"9\" text-anchor=\"middle\">倒贴邮票</text>\n        </g>\n      </g>\n      <!-- Addressee -->\n      <text x=\"52\" y=\"196\" fill=\"#1C1917\" font-size=\"12\" font-family=\"serif\">收件人：七号暗房夜班修复师（亲启）</text>\n      <text x=\"52\" y=\"216\" fill=\"#57534E\" font-size=\"11\" font-family=\"serif\">寄件人：十年前的你自己</text>\n      <!-- Cinnabar Wax Seal (Anomaly 3) -->\n      <g transform=\"translate(204,252)\">\n        <circle cx=\"0\" cy=\"0\" r=\"34\" fill=\"#C92A2A\" stroke=\"#8A1C1C\" stroke-width=\"3\"/>\n        <circle cx=\"0\" cy=\"0\" r=\"25\" fill=\"none\" stroke=\"#FFC9C9\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n        <text x=\"0\" y=\"5\" fill=\"#F6EFE2\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">别开门</text>\n      </g>\n      <rect width=\"400\" height=\"350\" fill=\"url(#vignette)\"/>\n    </svg>"}, {"id": 9, "code": "档案 09", "year": "1953年霜降", "title": "第 9 关 · 照相馆旧底片库", "hook": "暗房门缝外站着的人，举着和你一模一样的 07 号工牌", "rules": ["守则一：底片库严禁拍摄暗房内部工作场景。", "守则二：值夜人员同一时间仅限 1 人在岗，不得出现第二枚 07 号工牌。", "守则三：显影槽液面不得映出天花板以外的任何人脸倒影。"], "secret": "【朱砂阴瞳 · 隐藏红字】液面人脸旁浮现红字：「门外不是鬼，是 1937 年大火夜没能逃出来的真正的你。是你把门从里面反锁了。」", "choiceDesc": "门缝外传来轻轻三声敲门声，显影液正剧烈泛起涟漪。", "choiceA": "A. 立刻拉断红灯躲进铁皮底片柜", "choiceB": "B. 端起显影槽走近木门打开门栓（真相进度 +1）", "outcomeA": "黑暗中你躲过了一夜，却听见门外那人叹了口气，把一张空白相纸塞了进来。", "outcomeB": "门栓拉开，门外没有怪物，只有 1937 年大火夜尚未熄灭的浓烟与你尘封十八年的记忆。", "anomalies": [{"id": "c9_desk", "x": 24, "y": 42, "ruleIdx": 0, "name": "违禁的暗房偷拍", "desc": "底片拍下的正是你此刻坐着的工作台与台灯角度（违反守则一）！"}, {"id": "c9_badge", "x": 78, "y": 38, "ruleIdx": 1, "name": "门缝外的第二枚 07 工牌", "desc": "半掩的暗房木门外站着戴帽人影，胸前别着编号「07」的同款铜牌（违反守则二）！"}, {"id": "c9_tray", "x": 50, "y": 78, "ruleIdx": 2, "name": "显影槽里的人脸", "desc": "陶瓷显影盘的蓝黑液面上，浮现出一张正向上仰望你的清晰人脸（违反守则三）！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"url(#cyBg)\"/>\n      <!-- Left: Your own darkroom desk (Anomaly 1) -->\n      <rect x=\"20\" y=\"74\" width=\"142\" height=\"126\" fill=\"#0A2240\" stroke=\"#A9CBE8\" stroke-width=\"1.5\"/>\n      <line x1=\"56\" y1=\"74\" x2=\"56\" y2=\"112\" stroke=\"#E8DCC4\" stroke-width=\"2\"/>\n      <polygon points=\"38,112 74,112 66,126 46,126\" fill=\"#E8DCC4\"/>\n      <text x=\"91\" y=\"156\" fill=\"#E8DCC4\" font-size=\"11\" text-anchor=\"middle\" font-family=\"serif\">你此刻的工作台</text>\n      <text x=\"91\" y=\"176\" fill=\"#7FB1E0\" font-size=\"9.5\" text-anchor=\"middle\">（严禁偷拍暗房内部）</text>\n      <!-- Right: Half-open Door & 2nd Badge 07 (Anomaly 2) -->\n      <rect x=\"256\" y=\"28\" width=\"118\" height=\"200\" fill=\"#051121\" stroke=\"#E8DCC4\" stroke-width=\"2\"/>\n      <circle cx=\"315\" cy=\"96\" r=\"18\" fill=\"#1E4D7B\"/>\n      <path d=\"M282 200 Q315 128 348 200 Z\" fill=\"#163B66\"/>\n      <rect x=\"297\" y=\"144\" width=\"36\" height=\"22\" fill=\"#E8DCC4\" stroke=\"#C92A2A\" stroke-width=\"1.5\"/>\n      <text x=\"315\" y=\"159\" fill=\"#0B203B\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">NO.07</text>\n      <text x=\"315\" y=\"218\" fill=\"#A9CBE8\" font-size=\"9.5\" text-anchor=\"middle\">门缝外第二位值夜人</text>\n      <!-- Foreground: Chemical Developer Tray with Face (Anomaly 3) -->\n      <rect x=\"86\" y=\"226\" width=\"228\" height=\"102\" rx=\"10\" fill=\"#E8DCC4\" stroke=\"#071526\" stroke-width=\"2\"/>\n      <rect x=\"98\" y=\"238\" width=\"204\" height=\"78\" rx=\"6\" fill=\"#081C36\"/>\n      <circle cx=\"200\" cy=\"276\" r=\"24\" fill=\"#2C6299\" opacity=\"0.82\"/>\n      <circle cx=\"192\" cy=\"272\" r=\"3\" fill=\"#E8DCC4\"/><circle cx=\"208\" cy=\"272\" r=\"3\" fill=\"#E8DCC4\"/>\n      <path d=\"M192 286 Q200 291 208 286\" stroke=\"#E8DCC4\" stroke-width=\"1.5\" fill=\"none\"/>\n      <text x=\"200\" y=\"310\" fill=\"#A9CBE8\" font-size=\"9.5\" text-anchor=\"middle\">显影槽液面浮现人脸</text>\n      <rect width=\"400\" height=\"350\" fill=\"url(#vignette)\"/>\n    </svg>"}, {"id": 10, "code": "终章 10", "year": "1955年大雪", "title": "第 10 关 · 七号暗房终局", "hook": "最后一张需要修复的照片没有画面——直到你把光打向自己", "rules": ["守则一：天亮前找出空白相纸中浮现的 1937 年大火真凶潜影。", "守则二：拼合被撕毁的「守则第七条」朱砂真言。", "守则三：推开反锁十八年的百叶窗，让清晨日光落入暗房。"], "secret": "【朱砂阴瞳 · 终极红字】「蓝晒遇光则显影，记忆遇光则释怀。欢迎回到 1955 年的清晨，真正的修复师。」", "choiceDesc": "大雪初霁，座钟停在 2:46。你终于记起自己因愧疚未能救出周七娘与记者林默，将自己困在记忆暗房长达十八年。现在，你决定——", "choiceA": "A. 拿起画笔继续修补旧照，留在永恒值夜的暗房（普通结局）", "choiceB": "B. 放下画笔公开全部蓝晒铁证，推开暗房大门走进日光（好结局 / 隐藏真结局）", "outcomeA": "你关上了百叶窗。明天晚上，你又会作为“新招的修复师”拆开第一只牛皮纸袋。", "outcomeB": "晨光倾泻而入，十八年未曾定影的蓝晒底片在日光下彻底显影——真相大白，旧案沉冤得雪。", "anomalies": [{"id": "c10_photo", "x": 50, "y": 54, "ruleIdx": 0, "name": "1937 大火潜影", "desc": "空白相纸在微光中浮现出 1937 年冬夜暗房被恶意纵火、周七娘顶住门栓的真实全景！"}, {"id": "c10_rule7", "x": 24, "y": 82, "ruleIdx": 1, "name": "完整的守则第七条", "desc": "拼合前九关线索，第七条显现：「不要修掉遗憾，要让真相曝光于日光」！"}, {"id": "c10_window", "x": 76, "y": 24, "ruleIdx": 2, "name": "百叶窗外的清晨日光", "desc": "窗外根本不是永恒黑夜，而是 1955 年大雪初霁的清晨第一缕阳光！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"url(#cyBg)\"/>\n      <!-- Blinds with Morning Sunlight (Anomaly 3) -->\n      <rect x=\"234\" y=\"22\" width=\"142\" height=\"122\" fill=\"#071526\" stroke=\"#E8DCC4\" stroke-width=\"2\"/>\n      <g fill=\"#E8DCC4\" opacity=\"0.88\">\n        <rect x=\"242\" y=\"34\" width=\"126\" height=\"9\"/><rect x=\"242\" y=\"54\" width=\"126\" height=\"9\"/>\n        <rect x=\"242\" y=\"74\" width=\"126\" height=\"9\"/><rect x=\"242\" y=\"94\" width=\"126\" height=\"9\"/>\n        <rect x=\"242\" y=\"114\" width=\"126\" height=\"9\"/>\n      </g>\n      <polygon points=\"242,126 368,126 310,235 120,235\" fill=\"#E8DCC4\" opacity=\"0.16\"/>\n      <text x=\"305\" y=\"140\" fill=\"#E8DCC4\" font-size=\"10\" text-anchor=\"middle\">清晨日光透入百叶窗</text>\n      <!-- Center Latent Photo (Anomaly 1) -->\n      <rect x=\"116\" y=\"128\" width=\"168\" height=\"126\" fill=\"#0D2F57\" stroke=\"#E8DCC4\" stroke-width=\"4\"/>\n      <path d=\"M132 238 Q168 164 200 238 Q232 152 268 238 Z\" fill=\"#3B7BBF\" opacity=\"0.55\"/>\n      <text x=\"200\" y=\"182\" fill=\"#F6EFE2\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">1937 · 暗房大火真相</text>\n      <text x=\"200\" y=\"204\" fill=\"#A9CBE8\" font-size=\"10\" text-anchor=\"middle\">潜影正在显影</text>\n      <!-- Torn Rule 7 (Anomaly 2) -->\n      <g transform=\"translate(18,248) rotate(-3)\">\n        <rect x=\"0\" y=\"0\" width=\"194\" height=\"76\" fill=\"#E8DCC4\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n        <text x=\"97\" y=\"22\" fill=\"#C92A2A\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">《值夜守则 · 第七条》</text>\n        <text x=\"97\" y=\"46\" fill=\"#1C1917\" font-size=\"11\" text-anchor=\"middle\" font-family=\"serif\">不要修掉遗憾</text>\n        <text x=\"97\" y=\"64\" fill=\"#C92A2A\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">要让真相曝光于日光</text>\n      </g>\n      <rect width=\"400\" height=\"350\" fill=\"url(#vignette)\"/>\n    </svg>"}, {"id": 11, "code": "封存 A", "year": "里世界 · 1937", "isHidden": true, "title": "隐藏关 A · 凶手视角：第一张底片", "hook": "切换至幕后黑手视角，找出当年伪造纵火现场留下的 3 处朱砂铁证", "rules": ["里守则一：找出暗房外被刻意反插的铜门栓。", "里守则二：找出被替换掉标签的煤油显影瓶。", "里守则三：找出底片边缘无法抹去的凶手朱砂指纹。"], "secret": "【朱砂阴瞳 · 凶手密档】纵火者正是买通警署与报馆的地产商——他想烧毁周家地契底片，却没料到周七娘把真底片藏进了七号显影槽。", "choiceDesc": "你已锁定 1937 年纵火案全部物证。", "choiceA": "A. 仅归档留存", "choiceB": "B. 盖上「真言木刻印章」铁证公之于众（SSS 完美破局 +1）", "outcomeA": "物证被收入暗盒，等待天亮。", "outcomeB": "朱砂大印落下，主线第 1 关与第 6 关的暗线彻底贯通！", "anomalies": [{"id": "h1_bolt", "x": 24, "y": 42, "ruleIdx": 0, "name": "反插的铜门栓", "desc": "木门从外部被人用铁丝反锁，绝非意外失火！"}, {"id": "h1_bottle", "x": 54, "y": 64, "ruleIdx": 1, "name": "伪造标签的煤油瓶", "desc": "贴着「定影液」标签的玻璃瓶里装的竟是高燃煤油！"}, {"id": "h1_print", "x": 80, "y": 78, "ruleIdx": 2, "name": "朱砂指纹铁证", "desc": "底片右下角留着一枚无法洗脱的凶手朱砂拇指印！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"#180D14\"/>\n      <rect x=\"20\" y=\"20\" width=\"360\" height=\"310\" fill=\"#10213A\" stroke=\"#E03131\" stroke-width=\"2\"/>\n      <!-- Bolt -->\n      <rect x=\"34\" y=\"64\" width=\"116\" height=\"160\" fill=\"#081526\" stroke=\"#E8DCC4\"/>\n      <rect x=\"52\" y=\"132\" width=\"76\" height=\"18\" fill=\"#E8DCC4\"/>\n      <text x=\"92\" y=\"176\" fill=\"#FF8787\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\">外部铁丝反锁</text>\n      <!-- Bottle -->\n      <rect x=\"184\" y=\"168\" width=\"64\" height=\"110\" rx=\"10\" fill=\"#1E4D7B\" stroke=\"#E8DCC4\" stroke-width=\"2\"/>\n      <rect x=\"192\" y=\"204\" width=\"48\" height=\"44\" fill=\"#E8DCC4\"/>\n      <text x=\"216\" y=\"224\" fill=\"#0B203B\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\">定影液</text>\n      <text x=\"216\" y=\"240\" fill=\"#C92A2A\" font-size=\"9.5\" text-anchor=\"middle\" font-weight=\"bold\">(实为煤油)</text>\n      <!-- Fingerprint -->\n      <circle cx=\"320\" cy=\"264\" r=\"32\" fill=\"rgba(201,42,42,0.22)\" stroke=\"#E03131\" stroke-width=\"2.5\" stroke-dasharray=\"5 3\"/>\n      <text x=\"320\" y=\"268\" fill=\"#FFC9C9\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\">凶手指纹</text>\n    </svg>"}, {"id": 12, "code": "封存 B", "year": "里世界 · 1945", "isHidden": true, "title": "隐藏关 B · 前任值夜人的遗书", "hook": "比对 1945 与 1953 两版《值夜守则》，找出记者林默藏下的三段密文", "rules": ["里守则一：找出被墨笔涂黑的「林默」真实签名。", "里守则二：找出两版守则中唯一被删改的日期。", "里守则三：找出页脚隐藏的「第八号显影槽」钥匙位置。"], "secret": "【朱砂阴瞳 · 林默遗言】「我写下《值夜守则》不是为了吓唬后来人，而是为了提醒失忆的你：别忘了你是谁。」", "choiceDesc": "你已找齐林默留下的全部密文。", "choiceA": "A. 折好遗书收进衣袋", "choiceB": "B. 用真言印章解锁第八号显影槽（SSS 完美破局 +1）", "outcomeA": "遗书墨迹尚温，仿佛他从未离开。", "outcomeB": "暗房地板下咔哒一声弹开暗格——第八号显影槽就在眼前！", "anomalies": [{"id": "h2_sig", "x": 28, "y": 32, "ruleIdx": 0, "name": "被涂黑的林默签名", "desc": "守则扉页墨团下方透出前任值夜人记者「林默」的亲笔落款！"}, {"id": "h2_date", "x": 74, "y": 46, "ruleIdx": 1, "name": "被删改的年份", "desc": "两版守则对照，唯独 1937 年冬七日被人为抹去！"}, {"id": "h2_key", "x": 50, "y": 80, "ruleIdx": 2, "name": "第八号槽暗格图", "desc": "页脚折痕展开，画着暗房工作台下方第八号显影槽的机关！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"#180D14\"/>\n      <rect x=\"20\" y=\"24\" width=\"170\" height=\"214\" fill=\"#E8DCC4\" stroke=\"#8B7755\" stroke-width=\"2\"/>\n      <text x=\"105\" y=\"48\" fill=\"#0B203B\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">1945 原版守则</text>\n      <rect x=\"44\" y=\"88\" width=\"122\" height=\"34\" fill=\"#1C1917\"/>\n      <text x=\"105\" y=\"110\" fill=\"#FF8787\" font-size=\"13\" text-anchor=\"middle\" font-family=\"serif\">撰稿：林 默</text>\n      <rect x=\"210\" y=\"24\" width=\"170\" height=\"214\" fill=\"#E8DCC4\" stroke=\"#8B7755\" stroke-width=\"2\"/>\n      <text x=\"295\" y=\"48\" fill=\"#0B203B\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">1953 篡改版守则</text>\n      <text x=\"295\" y=\"158\" fill=\"#C92A2A\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">1937.冬.七（已删）</text>\n      <rect x=\"64\" y=\"254\" width=\"272\" height=\"72\" fill=\"#0B203B\" stroke=\"#E03131\" stroke-width=\"2\"/>\n      <text x=\"200\" y=\"286\" fill=\"#E8DCC4\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">暗格提示：工作台下 · 第八号显影槽</text>\n      <text x=\"200\" y=\"308\" fill=\"#FFA8A8\" font-size=\"10.5\" text-anchor=\"middle\">点击拾取第八号铜钥匙</text>\n    </svg>"}, {"id": 13, "code": "封存 C", "year": "里世界 · 破局", "isHidden": true, "title": "隐藏关 C · 第八号显影槽：闭环破局", "hook": "打破第四面墙！槽中漂浮着你前十关的所有抉择底片", "rules": ["终极守则一：销毁伪造的「零人幸存」假新闻铅版。", "终极守则二：捞出沉在槽底的周家真地契与全家福原片。", "终极守则三：在暗房门牌上亲手写回你的真实姓名，彻底终结循环。"], "secret": "【朱砂阴瞳 · SSS 终极彩蛋】「恭喜你，修复师。这十张蓝晒旧照不再是怪谈，而是历史被记住的证据。」", "choiceDesc": "一切闭环已在掌中，按下最后一次快门，让七号暗房成为历史。", "choiceA": "A. 静静合上七号档案册", "choiceB": "B. 迎着清晨日光定影——达成【SSS 完美破局真结局】", "outcomeA": "七号暗房归于平静，所有灵魂得以安息。", "outcomeB": "【全剧终 · SSS 完美破局真结局】你不仅走出了十八年执念，更揭开了全部幕后真相，拯救了失落的记忆！", "anomalies": [{"id": "h3_fake", "x": 25, "y": 36, "ruleIdx": 0, "name": "销毁假新闻铅版", "desc": "你亲手砸碎了伪造「零人幸存」的错版铅字！"}, {"id": "h3_deed", "x": 52, "y": 68, "ruleIdx": 1, "name": "捞出真底片与地契", "desc": "从第八号显影槽底捞出保存完好的周家原片与纵火铁证！"}, {"id": "h3_name", "x": 78, "y": 36, "ruleIdx": 2, "name": "写回真实姓名", "desc": "你在门牌上擦去“无名修复师”，重新写回自己的真名，十八年循环彻底打破！"}], "svg": "<svg viewBox=\"0 0 400 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <linearGradient id=\"cyBg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n    <stop offset=\"0%\" stop-color=\"#071930\"/>\n    <stop offset=\"55%\" stop-color=\"#0E2E54\"/>\n    <stop offset=\"100%\" stop-color=\"#194B80\"/>\n  </linearGradient>\n  <radialGradient id=\"vignette\" cx=\"50%\" cy=\"48%\" r=\"65%\">\n    <stop offset=\"60%\" stop-color=\"rgba(5,15,28,0)\"/>\n    <stop offset=\"100%\" stop-color=\"rgba(4,10,20,0.68)\"/>\n  </radialGradient>\n</defs>\n\n      <rect width=\"400\" height=\"350\" fill=\"#120B18\"/>\n      <rect x=\"20\" y=\"24\" width=\"150\" height=\"128\" fill=\"#E8DCC4\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n      <text x=\"95\" y=\"76\" fill=\"#C92A2A\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">伪造假新闻铅版</text>\n      <text x=\"95\" y=\"102\" fill=\"#1C1917\" font-size=\"10.5\" text-anchor=\"middle\">点击彻底销毁</text>\n      <rect x=\"230\" y=\"24\" width=\"150\" height=\"128\" fill=\"#0B203B\" stroke=\"#E8DCC4\" stroke-width=\"2\"/>\n      <text x=\"305\" y=\"76\" fill=\"#E8DCC4\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">七号暗房门牌</text>\n      <text x=\"305\" y=\"102\" fill=\"#FFA8A8\" font-size=\"10.5\" text-anchor=\"middle\">写回真实姓名</text>\n      <rect x=\"44\" y=\"182\" width=\"312\" height=\"142\" rx=\"14\" fill=\"#0E2E54\" stroke=\"#E03131\" stroke-width=\"2.5\"/>\n      <text x=\"200\" y=\"236\" fill=\"#F6EFE2\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"serif\">第八号显影槽 · 终极铁证</text>\n      <text x=\"200\" y=\"268\" fill=\"#A9CBE8\" font-size=\"11.5\" text-anchor=\"middle\">周家原片 · 地契 · 十关真相全部汇合</text>\n    </svg>"}];
 let currentIdx = 0;
 let foundSet = new Set();
-let truthScore = 0;
-let timidMode = false;
-let cinnabarUnlocked = false;
+let state = { completed: {}, truthChoices: {}, timid: false, unlockedHidden: false };
 let cinnabarActive = false;
-let payContext = "cinnabar";
 
-// Subtle Web Audio API darkroom sound (no jump scares!)
+try {
+  const saved = JSON.parse(localStorage.getItem("cyanotype_no7_v2") || "null");
+  if (saved) state = Object.assign(state, saved);
+} catch(e) {}
+
+function saveState() {
+  try { localStorage.setItem("cyanotype_no7_v2", JSON.stringify(state)); } catch(e) {}
+}
+
 function playTone(type) {
-  if (timidMode) return;
+  if (state.timid) return;
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
     osc.connect(gain); gain.connect(ctx.destination);
     if (type === "stamp") {
       osc.type = "triangle"; osc.frequency.setValueAtTime(160, ctx.currentTime);
@@ -680,7 +316,7 @@ function playTone(type) {
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
       osc.start(); osc.stop(ctx.currentTime + 0.1);
     }
-  } catch (e) {}
+  } catch(e) {}
 }
 
 function showScreen(id) {
@@ -688,20 +324,50 @@ function showScreen(id) {
   document.getElementById(id).classList.add("active");
 }
 
+function syncUI() {
+  const tb = document.getElementById("timidBtn");
+  tb.textContent = state.timid ? "护心符:开" : "护心符:关";
+  tb.classList.toggle("active", state.timid);
+  const tt = document.getElementById("titleTimidText");
+  if (tt) tt.textContent = state.timid ? "护心符已开启（静音温和模式）" : "护心符 · 胆小保护模式（静音+温和提示）";
+  const ab = document.getElementById("archiveBadge");
+  if (ab) ab.textContent = state.unlockedHidden ? "已解锁" : "隐藏解锁";
+  updateCinnabarButtons();
+}
+
 function toggleTimidMode() {
-  timidMode = !timidMode;
-  const btn = document.getElementById("timidBtn");
-  btn.textContent = timidMode ? "护心符:开" : "护心符:关";
-  btn.classList.toggle("active", timidMode);
-  const t = document.getElementById("titleTimidText");
-  if (t) t.textContent = timidMode
-    ? "护心符已开启（静音温和模式 + 免费提示）"
-    : "护心符 · 胆小保护模式（去低频音+温和提示）";
+  state.timid = !state.timid;
+  saveState(); syncUI();
+}
+
+function openDirectory() {
+  const grid = document.getElementById("dirGrid");
+  grid.innerHTML = CHAPTERS.map((ch, i) => {
+    const done = !!state.completed[ch.id];
+    const locked = ch.isHidden && !state.unlockedHidden;
+    return `<div class="dir-item ${done ? 'done' : ''} ${ch.isHidden ? 'hidden-ch' : ''}" onclick="pickChapter(${i})">
+      <div class="dir-code"><span>${ch.code} · ${ch.year}</span><span>${done ? '✓已结案' : (locked ? '🔒付费/广告' : '可游玩')}</span></div>
+      <div class="dir-name serif">${ch.title.replace(/^第 \d+ 关 · |^隐藏关 [ABC] · /, '')}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("topChapterLabel").textContent = "七号暗房 · 档案目录";
+  showScreen("dirScreen");
+}
+
+function pickChapter(i) {
+  if (CHAPTERS[i].isHidden && !state.unlockedHidden) {
+    openPayModal(); return;
+  }
+  startGame(i);
+}
+
+function openArchiveEntry() {
+  if (!state.unlockedHidden) { openPayModal(); return; }
+  startGame(10); // Hidden A
 }
 
 function startGame(idx) {
   currentIdx = idx;
-  if (idx === 0) truthScore = 0;
   showScreen("playScreen");
   loadChapter(idx);
 }
@@ -719,24 +385,17 @@ function loadChapter(idx) {
   document.getElementById("photoStage").classList.remove("cinnabar-on");
   updateCinnabarButtons();
 
-  const rulesList = document.getElementById("rulesList");
-  rulesList.innerHTML = ch.rules.map((r, i) => `<li id="rule_${i}">${r}</li>`).join("");
-
+  document.getElementById("rulesList").innerHTML = ch.rules.map((r, i) => `<li id="rule_${i}">${r}</li>`).join("");
   const layer = document.getElementById("hotspotsLayer");
   layer.innerHTML = "";
   ch.anomalies.forEach(a => {
     const el = document.createElement("div");
-    el.className = "hotspot";
-    el.id = "hs_" + a.id;
-    el.style.left = a.x + "%";
-    el.style.top = a.y + "%";
-    el.title = "点击检查此处";
+    el.className = "hotspot"; el.id = "hs_" + a.id;
+    el.style.left = a.x + "%"; el.style.top = a.y + "%";
     el.onclick = () => hitAnomaly(a);
     layer.appendChild(el);
   });
-
-  document.getElementById("logBox").innerHTML =
-    `<span class="tag">[暗房记录]</span> 请对照《值夜守则》，点击蓝晒照片上违背规则的 ${ch.anomalies.length} 处异常。`;
+  document.getElementById("logBox").innerHTML = `<span class="tag">[暗房记录]</span> 对照《值夜守则》，点击蓝晒底片上的 ${ch.anomalies.length} 处异常。`;
 }
 
 function hitAnomaly(a) {
@@ -744,18 +403,14 @@ function hitAnomaly(a) {
   foundSet.add(a.id);
   playTone("stamp");
   const el = document.getElementById("hs_" + a.id);
-  el.classList.remove("hint-pulse");
-  el.classList.add("found");
-  const ruleLi = document.getElementById("rule_" + a.ruleIdx);
-  if (ruleLi) ruleLi.classList.add("checked");
-
+  el.classList.remove("hint-pulse"); el.classList.add("found");
+  const rEl = document.getElementById("rule_" + a.ruleIdx);
+  if (rEl) rEl.classList.add("checked");
   const ch = CHAPTERS[currentIdx];
   document.getElementById("progressPill").textContent = `已找 ${foundSet.size}/${ch.anomalies.length}`;
-  document.getElementById("logBox").innerHTML =
-    `<span class="tag">[朱砂圈出 · ${a.name}]</span> ${a.desc}`;
-
+  document.getElementById("logBox").innerHTML = `<span class="tag">[朱砂圈出 · ${a.name}]</span> ${a.desc}`;
   if (foundSet.size === ch.anomalies.length) {
-    setTimeout(() => openChoiceModal(ch), 520);
+    setTimeout(() => openChoiceModal(ch), 450);
   }
 }
 
@@ -764,64 +419,39 @@ function useHint() {
   const next = ch.anomalies.find(a => !foundSet.has(a.id));
   if (!next) return;
   playTone("hint");
-  const el = document.getElementById("hs_" + next.id);
-  el.classList.add("hint-pulse");
-  document.getElementById("logBox").innerHTML =
-    `<span class="tag">[放大镜温和提示]</span> 留意「${next.name}」附近的细节（已用虚线圈标出位置）。`;
+  document.getElementById("hs_" + next.id).classList.add("hint-pulse");
+  document.getElementById("logBox").innerHTML = `<span class="tag">[放大镜提示]</span> 留意「${next.name}」附近（已用虚线圈出）。`;
 }
 
 function handleCinnabarClick() {
-  if (!cinnabarUnlocked) {
-    openPayModal("cinnabar");
-    return;
-  }
+  if (!state.unlockedHidden) { openPayModal(); return; }
   cinnabarActive = !cinnabarActive;
   document.getElementById("photoStage").classList.toggle("cinnabar-on", cinnabarActive);
   updateCinnabarButtons();
 }
 
 function updateCinnabarButtons() {
-  const topBtn = document.getElementById("topCinnabarBtn");
-  const botBtn = document.getElementById("bottomCinnabarBtn");
-  topBtn.classList.toggle("unlocked", cinnabarUnlocked);
-  if (botBtn) {
-    botBtn.classList.toggle("on", cinnabarActive);
-    botBtn.textContent = cinnabarActive
-      ? "关闭「朱砂阴瞳」透视"
-      : (cinnabarUnlocked ? "开启「朱砂阴瞳」透视" : "解锁「朱砂阴瞳」隐藏红字");
+  document.getElementById("topCinnabarBtn").classList.toggle("unlocked", state.unlockedHidden);
+  const bot = document.getElementById("bottomCinnabarBtn");
+  if (bot) {
+    bot.classList.toggle("on", cinnabarActive);
+    bot.textContent = cinnabarActive ? "关闭「朱砂阴瞳」透视" : (state.unlockedHidden ? "开启「朱砂阴瞳」透视" : "解锁「朱砂阴瞳」隐藏红字");
   }
 }
 
-function openPayModal(ctx) {
-  payContext = ctx;
-  const title = document.getElementById("payTitle");
-  const desc = document.getElementById("payDesc");
-  if (ctx === "archive") {
-    title.textContent = "封存档案室 · 3 关隐藏里世界番外";
-    desc.textContent = "包含《凶手视角·第一张蓝晒底片》《前任值夜人的遗书》《第八号显影槽》3 关高能隐藏剧情，并赠送永久「朱砂阴瞳」透视功能！";
-  } else {
-    title.textContent = "开启隐藏功能 · 「朱砂阴瞳」";
-    desc.textContent = "开启后立即显影普通模式看不见的第二层朱砂红字批注与死者遗言，集齐红字可解锁主线隐藏真结局《显影于光》！";
-  }
-  document.getElementById("payModal").classList.add("open");
-}
+function openPayModal() { document.getElementById("payModal").classList.add("open"); }
+function closePayModal() { document.getElementById("payModal").classList.remove("open"); }
 
-function closePayModal() {
-  document.getElementById("payModal").classList.remove("open");
-}
-
-function unlockCinnabar(mode) {
-  cinnabarUnlocked = true;
-  closePayModal();
-  updateCinnabarButtons();
+function unlockAll(mode) {
+  state.unlockedHidden = true;
+  saveState(); syncUI(); closePayModal();
   if (document.getElementById("playScreen").classList.contains("active")) {
     cinnabarActive = true;
     document.getElementById("photoStage").classList.add("cinnabar-on");
     updateCinnabarButtons();
-    document.getElementById("logBox").innerHTML =
-      `<span class="tag">[${mode === "iaa" ? "IAA激励视频" : "IAP内购"}演示成功]</span> 「朱砂阴瞳」已开启，照片下方已显影隐藏红字遗言！`;
+    document.getElementById("logBox").innerHTML = `<span class="tag">[${mode === 'iaa' ? 'IAA激励视频' : 'IAP典藏解锁'}成功]</span> 「朱砂阴瞳」与 3 关封存档案室已全部解锁！`;
   } else {
-    alert((mode === "iaa" ? "【IAA 激励视频模拟】" : "【IAP ¥6 内购模拟】") + "已成功解锁「朱砂阴瞳」透视权限！点击「开始值夜」即可在关卡中随时开启。");
+    openDirectory();
   }
 }
 
@@ -835,29 +465,66 @@ function openChoiceModal(ch) {
 
 function selectChoice(opt) {
   const ch = CHAPTERS[currentIdx];
-  if (opt === "B") truthScore++;
+  state.completed[ch.id] = true;
+  if (opt === "B") state.truthChoices[ch.id] = true;
+  saveState();
   document.getElementById("choiceModal").classList.remove("open");
-  document.getElementById("outcomeTitle").textContent = opt === "B" ? "已盖章封存 · 真相进度 +1" : "已按规交片 · 普通定影";
+  document.getElementById("outcomeTitle").textContent = opt === "B" ? "已盖章封存 · 真相进度 +1" : "已按规定影";
   document.getElementById("outcomeText").textContent = opt === "B" ? ch.outcomeB : ch.outcomeA;
-  document.getElementById("nextChapterBtn").textContent =
-    currentIdx < CHAPTERS.length - 1 ? `进入第 ${currentIdx + 2} 关 →` : "查看前 3 关结案证书 →";
+  const isEndMain = (currentIdx === 9);
+  const isEndAll = (currentIdx === CHAPTERS.length - 1);
+  document.getElementById("nextChapterBtn").textContent = (isEndMain || isEndAll) ? "查看终局结案证书 →" : `进入下一宗档案 →`;
   document.getElementById("outcomeModal").classList.add("open");
 }
 
 function goNextChapter() {
   document.getElementById("outcomeModal").classList.remove("open");
-  if (currentIdx < CHAPTERS.length - 1) {
+  if (currentIdx === 9 || currentIdx === CHAPTERS.length - 1) {
+    renderEnding();
+    showScreen("summaryScreen");
+  } else {
     currentIdx++;
     loadChapter(currentIdx);
-  } else {
-    document.getElementById("topChapterLabel").textContent = "试玩结案证书";
-    document.getElementById("summaryStats").innerHTML =
-      `• 已完成关卡：<strong>第 1–3 关（100% 通关）</strong><br/>` +
-      `• 收集真相封存数：<strong>${truthScore} / 3</strong>（${truthScore >= 2 ? "已触发真结局伏笔线" : "普通值夜线"}）<br/>` +
-      `• 朱砂阴瞳状态：<strong>${cinnabarUnlocked ? "已解锁透视" : "未开启（可点击下方体验）"}</strong>`;
-    showScreen("summaryScreen");
   }
 }
+
+function renderEnding() {
+  const doneMain = [1,2,3,4,5,6,7,8,9,10].filter(id => state.completed[id]).length;
+  const doneHidden = [11,12,13].filter(id => state.completed[id]).length;
+  const truthCount = Object.keys(state.truthChoices).length;
+  let title = "普通结局 · 《永恒定影》";
+  let stamp = "永恒定影";
+  let desc = "你修补好了所有旧照，却仍选择留在七号暗房值夜——明天凌晨，第一只牛皮纸袋会再次送来。";
+  if (doneHidden === 3) {
+    title = "SSS 完美破局真结局 · 《日光显影》";
+    stamp = "SSS 破局";
+    desc = "你不仅通关了全部 10 个主线档案，更打通了封存档案室 3 关里世界，亲手销毁假新闻铅版、洗清 1937 年暗房纵火冤案，彻底打破十八年循环！";
+  } else if (state.unlockedHidden && truthCount >= 6) {
+    title = "隐藏真结局 · 《显影于光》";
+    stamp = "显影于光";
+    desc = "你用「朱砂阴瞳」读懂了周七娘与记者林默的遗言，推开百叶窗将全部蓝晒铁证公之于众，迎来了 1955 年大雪初霁的真正清晨！";
+  } else if (truthCount >= 5) {
+    title = "好结局 · 《雪夜辞行》";
+    stamp = "雪夜辞行";
+    desc = "你放下画笔推开了反锁十八年的木门，终于与过去和解。若开启「朱砂阴瞳」与封存档案室，还能揭开最终幕后黑手！";
+  }
+  document.getElementById("topChapterLabel").textContent = "终局结案证书";
+  document.getElementById("endingTitle").textContent = title;
+  document.getElementById("endingStamp").textContent = stamp;
+  document.getElementById("endingNarrative").textContent = desc;
+  document.getElementById("summaryStats").innerHTML =
+    `• 主线档案完成：<strong>${doneMain} / 10</strong><br/>` +
+    `• 封存里世界完成：<strong>${doneHidden} / 3</strong><br/>` +
+    `• 收集真相封存抉择：<strong>${truthCount} 项</strong><br/>` +
+    `• 朱砂阴瞳状态：<strong>${state.unlockedHidden ? '已解锁透视' : '未开启'}</strong>`;
+}
+
+function resetProgress() {
+  state = { completed: {}, truthChoices: {}, timid: state.timid, unlockedHidden: state.unlockedHidden };
+  saveState(); startGame(0);
+}
+
+syncUI();
 </script>
 </body>
 </html>
